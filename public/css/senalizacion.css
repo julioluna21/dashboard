@@ -1,0 +1,162 @@
+/* Módulos Señalización (M45) y Evidencias (M46) — usa las variables de tema.css (claro/oscuro) */
+
+.snl-page { max-width: 1440px; margin: 0 auto; color: var(--text); }
+
+.snl-head {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+  gap: 16px; margin-bottom: 20px;
+}
+.snl-head h1 { font-size: 1.375rem; font-weight: 700; margin: 0; display: flex; align-items: center; gap: 10px; }
+.snl-head h1 .ti { font-size: 26px; color: var(--primary-text); }
+.snl-head p { margin: 4px 0 0; color: var(--text-2); font-size: .8125rem; }
+.snl-head-acciones { display: flex; gap: 8px; flex-wrap: wrap; }
+
+.snl-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 38px;
+  border: 1px solid transparent; border-radius: var(--radio-sm);
+  padding: 0 16px; font-size: .8125rem; font-weight: 600; cursor: pointer; text-decoration: none !important;
+  transition: background .15s, border-color .15s, color .15s, transform .1s;
+}
+.snl-btn .ti, .snl-btn .fa { font-size: 16px; }
+.snl-btn:active { transform: scale(.98); }
+.snl-btn-primario { background: var(--primary); color: #fff !important; }
+.snl-btn-primario:hover { background: var(--primary-hover); }
+.snl-btn-sec { background: var(--surface); color: var(--text) !important; border-color: var(--border-strong); }
+.snl-btn-sec:hover { border-color: var(--primary-text); color: var(--primary-text) !important; }
+.snl-btn-peligro { color: var(--danger) !important; }
+.snl-btn-peligro:hover { border-color: var(--danger); color: var(--danger) !important; }
+.snl-btn:disabled { opacity: .55; cursor: not-allowed; }
+
+.snl-card {
+  background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
+  padding: 20px 24px; margin-bottom: 20px; box-shadow: var(--sombra-1);
+}
+
+/* Indicadores (también filtran la tabla) */
+.snl-kpis { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-bottom: 20px; }
+.snl-kpi {
+  display: flex; align-items: center; gap: 14px; text-align: left; width: 100%;
+  background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 16px 18px;
+  cursor: pointer; color: var(--text); box-shadow: var(--sombra-1);
+  transition: border-color .15s, box-shadow .15s;
+}
+.snl-kpi:hover { border-color: var(--border-strong); box-shadow: var(--sombra-2); }
+.snl-kpi.activo { border-color: var(--primary-text); box-shadow: var(--anillo); }
+.snl-kpi-icono { width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center; flex: none; font-size: 22px; }
+.snl-kpi-icono.total { background: var(--primary-soft); color: var(--primary-text); }
+.snl-kpi-icono.pend  { background: var(--warn-soft); color: var(--warn); }
+.snl-kpi-icono.fin   { background: var(--ok-soft); color: var(--ok); }
+.snl-kpi div span { display: block; font-size: .75rem; font-weight: 600; color: var(--text-2); text-transform: uppercase; letter-spacing: .03em; }
+.snl-kpi strong { display: block; font-size: 1.625rem; line-height: 1.15; font-variant-numeric: tabular-nums; }
+
+/* Formulario: rejilla de 4 columnas con campos alineados */
+.snl-form { max-width: 1180px; margin: 0 auto; }
+.snl-form-titulo {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  margin: -4px 0 18px; padding-bottom: 14px; border-bottom: 1px solid var(--border);
+}
+.snl-form-titulo h2 { font-size: 1.0625rem; margin: 0; display: flex; align-items: center; gap: 8px; }
+.snl-form-titulo h2 .ti { color: var(--primary-text); font-size: 20px; }
+.snl-form-seccion { margin-bottom: 22px; }
+.snl-form-seccion h3 {
+  display: flex; align-items: center; gap: 8px;
+  font-size: .75rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase;
+  color: var(--primary-text); margin: 0 0 12px;
+}
+.snl-form-seccion h3 .ti { font-size: 16px; }
+.snl-form-seccion h3::after { content: ""; flex: 1; height: 1px; background: var(--border); }
+
+.snl-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px 18px; align-items: end; }
+.snl-grid .snl-ancho-2 { grid-column: span 2; }
+.snl-campo { display: flex; flex-direction: column; min-width: 0; }
+.snl-campo label {
+  display: block; font-size: .75rem; font-weight: 600; margin-bottom: 6px; color: var(--text-2);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.snl-campo label .req { color: var(--danger); }
+.snl-campo .form-control { width: 100%; }
+.snl-form-pie {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+  padding-top: 16px; border-top: 1px solid var(--border);
+}
+.snl-form-pie .snl-campo { flex-direction: row; align-items: center; gap: 10px; }
+.snl-form-pie .snl-campo label { margin: 0; }
+.snl-form-pie .snl-campo select { width: 180px; }
+.snl-form-pie-botones { display: flex; gap: 8px; margin-left: auto; }
+
+/* Tabla */
+.snl-tabla-wrap { overflow-x: auto; }
+#tblsenalizacion { width: 100% !important; }
+#tblsenalizacion td { white-space: nowrap; }
+#tblsenalizacion td:nth-child(9), #tblsenalizacion td:nth-child(18) { white-space: normal; min-width: 200px; }
+.snl-acciones { display: flex; gap: 4px; white-space: nowrap; }
+
+.snl-badge { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 999px; font-size: .75rem; font-weight: 600; white-space: nowrap; }
+.snl-badge::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+.snl-badge-ok { background: var(--ok-soft); color: var(--ok); }
+.snl-badge-pend { background: var(--warn-soft); color: var(--warn); }
+
+/* Zona de carga */
+.snl-drop {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; text-align: center;
+  border: 2px dashed var(--border-strong); border-radius: 14px; background: var(--surface-2); padding: 28px 16px;
+  cursor: pointer; transition: border-color .2s, background .2s; margin: 0; font-weight: 500; color: var(--text);
+}
+.snl-drop:hover, .snl-drop.dragover { border-color: var(--primary-text); background: var(--primary-soft); }
+.snl-drop > .ti, .snl-drop > .fa { font-size: 32px; color: var(--primary-text); margin-bottom: 4px; }
+.snl-drop small { color: var(--text-3); font-weight: 500; }
+.snl-drop input[type=file] { display: none; }
+
+.snl-preview { max-height: 320px; overflow: auto; border: 1px solid var(--border); border-radius: 10px; margin-top: 12px; }
+.snl-preview table { font-size: .75rem; margin: 0; }
+.snl-preview th { position: sticky; top: 0; z-index: 1; }
+.snl-preview th:first-child, .snl-preview th:last-child { border-radius: 0 !important; }
+.snl-aviso { font-size: .8125rem; border-radius: 10px; padding: 10px 14px; margin-top: 12px; }
+.snl-aviso-ok { background: var(--ok-soft); color: var(--ok); }
+.snl-aviso-error { background: var(--danger-soft); color: var(--danger); }
+.snl-aviso-info { background: var(--surface-3); color: var(--text); }
+
+/* Evidencias */
+.snl-selector { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 16px; align-items: end; }
+.snl-resumen { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 14px 24px; }
+.snl-resumen > div > span:not(.snl-badge) { display: block; font-size: .6875rem; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; color: var(--text-3); margin-bottom: 2px; }
+.snl-resumen div strong { font-size: .875rem; font-weight: 600; }
+
+.snl-cola { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 10px; margin-top: 12px; }
+.snl-cola:empty { display: none; }
+.snl-cola-item { position: relative; border-radius: 10px; overflow: hidden; border: 1px solid var(--border); aspect-ratio: 1; background: var(--surface-3); }
+.snl-cola-item img { width: 100%; height: 100%; object-fit: cover; }
+.snl-cola-item .snl-cola-estado {
+  position: absolute; left: 0; right: 0; bottom: 0; font-size: 11px; padding: 3px 8px;
+  background: rgba(0,0,0,.6); color: #fff;
+}
+.snl-cola-item .snl-cola-quitar {
+  position: absolute; top: 6px; right: 6px; width: 24px; height: 24px; border-radius: 50%; border: 0;
+  background: rgba(0,0,0,.6); color: #fff; font-size: 14px; line-height: 1; cursor: pointer;
+}
+
+.snl-galeria { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 16px; }
+.snl-foto { border: 1px solid var(--border); border-radius: 12px; overflow: hidden; background: var(--surface); cursor: pointer; transition: box-shadow .15s, transform .15s; }
+.snl-foto:hover { box-shadow: var(--sombra-2); transform: translateY(-2px); }
+.snl-foto img { width: 100%; aspect-ratio: 4/3; object-fit: cover; background: var(--surface-3); display: block; }
+.snl-foto div { padding: 10px 12px; font-size: .75rem; }
+.snl-foto div strong { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: .8125rem; }
+.snl-foto div span { color: var(--text-3); }
+.snl-vacio { text-align: center; color: var(--text-3); padding: 40px 10px; }
+.snl-vacio .ti, .snl-vacio .fa { font-size: 40px; display: block; margin-bottom: 10px; color: var(--border-strong); }
+
+#modal-foto img { max-width: 100%; max-height: 65vh; display: block; margin: 0 auto; border-radius: 10px; }
+
+@media (max-width: 1100px) {
+  .snl-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 640px) {
+  .snl-grid, .snl-kpis, .snl-selector { grid-template-columns: minmax(0, 1fr); }
+  .snl-grid .snl-ancho-2 { grid-column: span 1; }
+  .snl-form-pie-botones { width: 100%; }
+  .snl-form-pie-botones .snl-btn { flex: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .snl-btn, .snl-foto, .snl-kpi { transition: none; }
+  .snl-foto:hover { transform: none; }
+}

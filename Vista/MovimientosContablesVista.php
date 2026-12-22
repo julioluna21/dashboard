@@ -121,7 +121,7 @@ include('header.php');
               </button>
             </SPAN>
 		 <div class="x_title  ">
-            <h1>Moviminetos Contables <small> Registro</small></h1>
+            <h1>Movimientos Contables <small> Registro</small></h1>
             <h2><small id="smallFecha"> </small></h2>
             <div class="clearfix"></div>
 			
