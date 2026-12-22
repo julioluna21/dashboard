@@ -107,7 +107,7 @@ include('header.php');
                 <!--Al hacer click, muestra el formulario-->
                 <i class="fa fa-plus-square">
                   <!--Muestra el texto marcado con un estilo en cursiva o italica.-->
-                </i> actulizar movimientos
+                </i> Actualizar movimientos
               </button>
             </SPAN>
             
@@ -117,7 +117,7 @@ include('header.php');
                 <!--Al hacer click, muestra el formulario-->
                 <i class="fa fa-lock">
                   <!--Muestra el texto marcado con un estilo en cursiva o italica.-->
-                </i> cerrar mes
+                </i> Cerrar mes
               </button>
             </SPAN>
 		 <div class="x_title  ">
