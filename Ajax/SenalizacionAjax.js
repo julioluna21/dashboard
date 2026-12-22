@@ -95,6 +95,7 @@ function cargarTotales() {
     $('#kpi-total').text(r.data.TOTAL || 0);
     $('#kpi-pend').text(r.data.PENDIENTES || 0);
     $('#kpi-fin').text(r.data.FINALIZADOS || 0);
+    $('#kpi-pendfoto').text(r.data.PEND_EVIDENCIA || 0);
   });
 }
 

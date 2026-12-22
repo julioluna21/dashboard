@@ -128,7 +128,13 @@ class Senalizacion
     {
         $sql = "SELECT s.*, (SELECT COUNT(*) FROM senalizacion_evidencia e WHERE e.ID_SENALIZACION = s.ID_SENALIZACION) AS TOTAL_EVIDENCIAS
                 FROM senalizacion s";
-        if (in_array($estado, self::ESTADOS)) {
+        if ($estado === 'PEND_EVIDENCIA') {
+            // Pendientes que ya tienen al menos una foto: listas para revisar y cerrar
+            $stmt = $this->bindEjecutar(
+                "$sql WHERE s.ESTADO = 'PENDIENTE' AND EXISTS (SELECT 1 FROM senalizacion_evidencia e WHERE e.ID_SENALIZACION = s.ID_SENALIZACION)
+                 ORDER BY s.NUMERO, s.ID_SENALIZACION", '', array()
+            );
+        } elseif (in_array($estado, self::ESTADOS)) {
             $stmt = $this->bindEjecutar("$sql WHERE s.ESTADO = ? ORDER BY s.NUMERO, s.ID_SENALIZACION", 's', array($estado));
         } else {
             $stmt = $this->bindEjecutar("$sql ORDER BY s.NUMERO, s.ID_SENALIZACION", '', array());
@@ -138,7 +144,11 @@ class Senalizacion
 
     public function totales()
     {
-        $r = $this->db()->query("SELECT COUNT(*) TOTAL, SUM(ESTADO='PENDIENTE') PENDIENTES, SUM(ESTADO='FINALIZADO') FINALIZADOS FROM senalizacion");
+        $r = $this->db()->query(
+            "SELECT COUNT(*) TOTAL, SUM(ESTADO='PENDIENTE') PENDIENTES, SUM(ESTADO='FINALIZADO') FINALIZADOS,
+                    SUM(ESTADO='PENDIENTE' AND EXISTS (SELECT 1 FROM senalizacion_evidencia e WHERE e.ID_SENALIZACION = s.ID_SENALIZACION)) PEND_EVIDENCIA
+             FROM senalizacion s"
+        );
         return $r ? $r->fetch_assoc() : array();
     }
 

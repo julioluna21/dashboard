@@ -33,7 +33,7 @@
 }
 
 /* Indicadores (también filtran la tabla) */
-.snl-kpis { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-bottom: 20px; }
+.snl-kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; margin-bottom: 20px; }
 .snl-kpi {
   display: flex; align-items: center; gap: 14px; text-align: left; width: 100%;
   background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 16px 18px;
@@ -46,6 +46,8 @@
 .snl-kpi-icono.total { background: var(--primary-soft); color: var(--primary-text); }
 .snl-kpi-icono.pend  { background: var(--warn-soft); color: var(--warn); }
 .snl-kpi-icono.fin   { background: var(--ok-soft); color: var(--ok); }
+.snl-kpi-icono.foto  { background: #e0f2fe; color: #0369a1; }
+[data-theme="dark"] .snl-kpi-icono.foto { background: rgba(56, 189, 248, .16); color: #7dd3fc; }
 .snl-kpi div span { display: block; font-size: .75rem; font-weight: 600; color: var(--text-2); text-transform: uppercase; letter-spacing: .03em; }
 .snl-kpi strong { display: block; font-size: 1.625rem; line-height: 1.15; font-variant-numeric: tabular-nums; }
 
@@ -148,7 +150,7 @@
 #modal-foto img { max-width: 100%; max-height: 65vh; display: block; margin: 0 auto; border-radius: 10px; }
 
 @media (max-width: 1100px) {
-  .snl-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .snl-grid, .snl-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 640px) {
   .snl-grid, .snl-kpis, .snl-selector { grid-template-columns: minmax(0, 1fr); }

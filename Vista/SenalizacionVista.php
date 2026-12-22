@@ -5,7 +5,7 @@ $modulosAcceso=explode(",",$_SESSION['perfil']);
 if(in_array("M45",$modulosAcceso)){
 include('header.php');
 ?>
-<link href="../public/css/senalizacion.css?v=3" rel="stylesheet">
+<link href="../public/css/senalizacion.css?v=4" rel="stylesheet">
 
 <div id="page-content-wrapper">
 <div class="snl-page">
@@ -95,6 +95,10 @@ include('header.php');
         <span class="snl-kpi-icono pend"><i class="ti ti-clock-hour-4"></i></span>
         <div><span>Pendientes</span><strong id="kpi-pend">0</strong></div>
       </button>
+      <button type="button" class="snl-kpi" data-estado="PEND_EVIDENCIA" title="Pendientes que ya tienen evidencia fotográfica cargada: revísalas y márcalas como finalizadas">
+        <span class="snl-kpi-icono foto"><i class="ti ti-photo-check"></i></span>
+        <div><span>Pend. con foto</span><strong id="kpi-pendfoto">0</strong></div>
+      </button>
       <button type="button" class="snl-kpi" data-estado="FINALIZADO">
         <span class="snl-kpi-icono fin"><i class="ti ti-circle-check"></i></span>
         <div><span>Finalizados</span><strong id="kpi-fin">0</strong></div>
@@ -166,7 +170,7 @@ include('header.php');
 
 <?php include('footer.php'); ?>
 <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
-<script type="text/javascript" src="../Ajax/SenalizacionAjax.js?v=2"></script>
+<script type="text/javascript" src="../Ajax/SenalizacionAjax.js?v=3"></script>
 <?php
 }else{
   echo "<script>window.location.replace('login.php');</script>";
