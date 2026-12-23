@@ -33,7 +33,7 @@ include('header.php');
       <div class="snl-form-seccion">
         <h3><i class="ti ti-map-pin"></i> Ubicación</h3>
         <div class="snl-grid">
-          <div class="snl-campo"><label for="NUMERO">N.º</label><input type="number" class="form-control" name="NUMERO" id="NUMERO" min="0"></div>
+          <div class="snl-campo"><label for="NUMERO">N.º Punto Crítico <span class="req">*</span></label><input type="number" class="form-control" name="NUMERO" id="NUMERO" min="1" step="1" required></div>
           <div class="snl-campo"><label for="UF">UF <span class="req">*</span></label><input type="text" class="form-control" name="UF" id="UF" list="lst-uf" maxlength="20" required></div>
           <div class="snl-campo"><label for="RUTA_NACIONAL">Ruta nacional</label><input type="text" class="form-control" name="RUTA_NACIONAL" id="RUTA_NACIONAL" list="lst-ruta" maxlength="20"></div>
           <div class="snl-campo"><label for="PR">PR</label><input type="text" class="form-control" name="PR" id="PR" maxlength="20"></div>
@@ -95,7 +95,7 @@ include('header.php');
         <span class="snl-kpi-icono pend"><i class="ti ti-clock-hour-4"></i></span>
         <div><span>Pendientes</span><strong id="kpi-pend">0</strong></div>
       </button>
-      <button type="button" class="snl-kpi" data-estado="PEND_EVIDENCIA" title="Pendientes que ya tienen evidencia fotográfica cargada: revísalas y márcalas como finalizadas">
+      <button type="button" class="snl-kpi" data-estado="PEND_EVIDENCIA" title="Pendientes que ya tienen evidencia fotográfica cargada. Se requieren mínimo 4 fotos para finalizarlas">
         <span class="snl-kpi-icono foto"><i class="ti ti-photo-check"></i></span>
         <div><span>Pend. con foto</span><strong id="kpi-pendfoto">0</strong></div>
       </button>
@@ -110,7 +110,7 @@ include('header.php');
         <table id="tblsenalizacion" class="display">
           <thead>
             <tr>
-              <th>N.º</th><th>UF</th><th>RUTA</th><th>PR</th><th>TRAMO</th>
+              <th>N.º Punto Crítico</th><th>UF</th><th>RUTA</th><th>PR</th><th>TRAMO</th>
               <th>COORD. NORTE</th><th>COORD. ESTE</th><th>LONGITUD</th><th>HALLAZGO</th><th>ESQUEMA PMT</th>
               <th>SR-30</th><th>DIÁM. SR-30</th><th>SPP0-26</th><th>SPP0-42</th><th>SPO-04</th>
               <th>TAMAÑO PREVENTIVAS</th><th>SIO-27</th><th>MENSAJE SIO-27</th><th>TABLERO SIO-27</th><th>BARRERA PLÁST.</th>
@@ -170,7 +170,7 @@ include('header.php');
 
 <?php include('footer.php'); ?>
 <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
-<script type="text/javascript" src="../Ajax/SenalizacionAjax.js?v=3"></script>
+<script type="text/javascript" src="../Ajax/SenalizacionAjax.js?v=4"></script>
 <?php
 }else{
   echo "<script>window.location.replace('login.php');</script>";

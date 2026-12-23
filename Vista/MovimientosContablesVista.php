@@ -20,7 +20,7 @@ include('header.php');
   <div class="modal-dialog" role="document">
     <div class="modal-content">
       <div class="modal-header">
-        <h5 class="modal-title">ACTUALIZAR MOVIMINETOS CONTABLES</h5>
+        <h5 class="modal-title">ACTUALIZAR MOVIMIENTOS CONTABLES</h5>
         <button type="button" class="close" data-dismiss="modal">&times;</button>
       </div>
       <div class="modal-body">
@@ -153,7 +153,7 @@ include('header.php');
      <table id="tbllistado" class="table table-striped table-bordered table-hover" style="width:100%">
                       <thead>
                         <tr id="thead-ordenes">
-                          <th style="min-width:150px;">año</th>
+                          <th style="min-width:150px;">Año</th>
                           <th style="min-width:150px;">Periodo</th>
                           <th style="min-width:100px;">Empresa</th>
                           <th style="min-width:200px;">Nombre Empresa</th>

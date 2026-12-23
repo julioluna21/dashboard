@@ -34,6 +34,10 @@ class Senalizacion
 
     const ESTADOS = array('PENDIENTE', 'FINALIZADO');
 
+    /** Evidencias por registro: mínimo para poder finalizarlo y máximo que se pueden cargar. */
+    const MIN_EVIDENCIAS = 4;
+    const MAX_EVIDENCIAS = 6;
+
     private function db()
     {
         global $conexion;
@@ -59,6 +63,12 @@ class Senalizacion
         }
         $out['ESTADO'] = in_array(strtoupper((string)$out['ESTADO']), self::ESTADOS) ? strtoupper($out['ESTADO']) : 'PENDIENTE';
         return $out;
+    }
+
+    /** El N.º de punto crítico es obligatorio (entero desde 1). Recibe una fila ya normalizada. */
+    public static function numeroValido(array $fila)
+    {
+        return $fila['NUMERO'] !== null && $fila['NUMERO'] >= 1;
     }
 
     /** Prepara y ejecuta. Devuelve el statement, o false si falla (el error queda en el log de PHP). */
@@ -172,7 +182,8 @@ class Senalizacion
         try {
             foreach ($filas as $fila) {
                 $n = self::normalizar($fila);
-                if ($n['NUMERO'] === null && $n['UF'] === null && $n['HALLAZGO'] === null) { $errores++; continue; }
+                if (!self::numeroValido($n)) { $errores++; continue; }
+                $n['ESTADO'] = 'PENDIENTE'; // sin evidencias aún no se puede finalizar
                 if ($this->existe($n)) { $duplicados++; continue; }
                 $this->insertar($n) ? $insertados++ : $errores++;
             }
@@ -196,6 +207,12 @@ class Senalizacion
             array((int)$idSenalizacion, $nombre, $mime, $base64, $descripcion, $fecha, $usuario)
         );
         return $stmt && $stmt->affected_rows > 0;
+    }
+
+    public function contarEvidencias($idSenalizacion)
+    {
+        $stmt = $this->bindEjecutar("SELECT COUNT(*) FROM senalizacion_evidencia WHERE ID_SENALIZACION = ?", 'i', array((int)$idSenalizacion));
+        return $stmt ? (int)$stmt->get_result()->fetch_row()[0] : 0;
     }
 
     /** Metadatos de las evidencias de un registro (sin la imagen, para que la lista sea liviana). */

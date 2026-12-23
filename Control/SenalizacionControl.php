@@ -41,6 +41,17 @@ $id = isset($_POST['id']) ? (int)$_POST['id'] : 0;
 // Debe quedar por debajo del max_allowed_packet de MySQL (1 MB en el servidor local).
 const MAX_BASE64 = 900 * 1024;
 
+/** Corta la petición si el registro no tiene las evidencias mínimas para quedar FINALIZADO. */
+function exigirEvidenciasMinimas($modelo, $id)
+{
+    $min   = Senalizacion::MIN_EVIDENCIAS;
+    $total = $id > 0 ? $modelo->contarEvidencias($id) : 0;
+    if ($total < $min) {
+        responder(false, "No se puede finalizar: no cumple el requerimiento mínimo de evidencias. Tiene $total y se requieren mínimo $min (máximo "
+            . Senalizacion::MAX_EVIDENCIAS . "). Faltan " . ($min - $total) . ".");
+    }
+}
+
 switch ($op) {
 
     case 'guardar':
@@ -48,8 +59,17 @@ switch ($op) {
         foreach (array_keys(Senalizacion::CAMPOS) as $campo) {
             $fila[$campo] = $_POST[$campo] ?? '';
         }
+        $normal = Senalizacion::normalizar($fila);
+        if (!Senalizacion::numeroValido($normal)) {
+            responder(false, 'El N.º de punto crítico es obligatorio.');
+        }
         if (trim($fila['HALLAZGO']) === '' && trim($fila['UF']) === '') {
             responder(false, 'Debes diligenciar al menos UF y Hallazgo.');
+        }
+        // Solo se valida al pasar a FINALIZADO; un registro que ya estaba finalizado se puede seguir editando.
+        $anterior = $id > 0 ? $modelo->mostrar($id) : null;
+        if ($normal['ESTADO'] === 'FINALIZADO' && ($anterior['ESTADO'] ?? '') !== 'FINALIZADO') {
+            exigirEvidenciasMinimas($modelo, $id);
         }
         if ($id > 0) {
             $ok = $modelo->editar($id, $fila);
@@ -64,6 +84,7 @@ switch ($op) {
 
     case 'cambiarEstado':
         $estado = strtoupper($_POST['estado'] ?? '');
+        if ($estado === 'FINALIZADO') exigirEvidenciasMinimas($modelo, $id);
         $ok = $modelo->cambiarEstado($id, $estado);
         responder($ok, $ok ? "Registro marcado como $estado" : 'No se pudo cambiar el estado');
 
@@ -78,6 +99,11 @@ switch ($op) {
         }
         if (count($filas) > 5000) {
             responder(false, 'Máximo 5.000 filas por cargue.');
+        }
+        foreach ($filas as $fila) {
+            if (!is_array($fila) || !Senalizacion::numeroValido(Senalizacion::normalizar($fila))) {
+                responder(false, 'Hay filas sin N.º de punto crítico válido. Complétalas en el Excel y vuelve a cargarlo.');
+            }
         }
         list($ins, $dup, $err) = $modelo->insertarMasivo($filas);
         $msg = "Se cargaron $ins registros.";
@@ -145,7 +171,7 @@ switch ($op) {
         $rs = $modelo->listarEvidencias($idS);
         $out = array();
         while ($rs && $r = $rs->fetch_assoc()) $out[] = $r;
-        responder(true, '', array('data' => $out));
+        responder(true, '', array('data' => $out, 'min' => Senalizacion::MIN_EVIDENCIAS, 'max' => Senalizacion::MAX_EVIDENCIAS));
 
     case 'verEvidencia':
         // Devuelve la imagen como archivo para usarla directamente en <img src="...">
@@ -164,6 +190,9 @@ switch ($op) {
         $idS  = (int)($_POST['idSenalizacion'] ?? 0);
         $data = $_POST['imagen'] ?? '';
         if (!$idS || !$modelo->mostrar($idS)) responder(false, 'Selecciona un registro de señalización válido.');
+        if ($modelo->contarEvidencias($idS) >= Senalizacion::MAX_EVIDENCIAS) {
+            responder(false, 'Este registro ya tiene el máximo de ' . Senalizacion::MAX_EVIDENCIAS . ' evidencias.');
+        }
         if (!preg_match('#^data:(image/(?:jpeg|png|webp));base64,([A-Za-z0-9+/=]+)$#', $data, $m)) {
             responder(false, 'El archivo no es una imagen válida (JPG, PNG o WEBP).');
         }
@@ -180,7 +209,15 @@ switch ($op) {
         responder($ok, $ok ? 'Descripción actualizada' : 'No se pudo actualizar');
 
     case 'eliminarEvidencia':
-        $ok = $modelo->eliminarEvidencia((int)($_POST['idEvidencia'] ?? 0));
+        $idEv = (int)($_POST['idEvidencia'] ?? 0);
+        $ev   = $modelo->obtenerEvidencia($idEv);
+        if (!$ev) responder(false, 'Evidencia no encontrada');
+        // Un registro finalizado no puede quedar por debajo del mínimo
+        $reg = $modelo->mostrar($ev['ID_SENALIZACION']);
+        if ($reg && $reg['ESTADO'] === 'FINALIZADO' && $modelo->contarEvidencias($ev['ID_SENALIZACION']) <= Senalizacion::MIN_EVIDENCIAS) {
+            responder(false, 'El registro está finalizado y debe conservar mínimo ' . Senalizacion::MIN_EVIDENCIAS . ' evidencias. Para eliminar esta foto, primero vuelve a dejarlo como pendiente.');
+        }
+        $ok = $modelo->eliminarEvidencia($idEv);
         responder($ok, $ok ? 'Evidencia eliminada' : 'No se pudo eliminar la evidencia');
 
     default:

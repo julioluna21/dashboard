@@ -50,7 +50,7 @@ include('header.php');
         <label class="snl-drop" id="drop-fotos">
           <i class="ti ti-photo-up"></i>
           <span><strong>Arrastra las fotos aquí</strong> o haz clic para seleccionarlas</span>
-          <small>JPG, PNG o WEBP · se comprimen automáticamente antes de guardarse</small>
+          <small>Mínimo 4 y máximo 6 fotos por registro · JPG, PNG o WEBP · se comprimen automáticamente antes de guardarse</small>
           <input type="file" id="archivo-fotos" accept="image/jpeg,image/png,image/webp" multiple>
         </label>
         <div class="snl-cola" id="cola-fotos"></div>
@@ -110,7 +110,7 @@ include('header.php');
 
 <?php include('footer.php'); ?>
 <script>var ID_INICIAL = <?php echo isset($_GET['id']) ? (int)$_GET['id'] : 0; ?>;</script>
-<script type="text/javascript" src="../Ajax/EvidenciasSenalizacionAjax.js?v=2"></script>
+<script type="text/javascript" src="../Ajax/EvidenciasSenalizacionAjax.js?v=3"></script>
 <?php
 }else{
   echo "<script>window.location.replace('login.php');</script>";

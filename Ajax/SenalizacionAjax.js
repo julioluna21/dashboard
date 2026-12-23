@@ -5,7 +5,7 @@ var filasCargue = [];
 
 // Orden de las columnas del formato CANT SNL (también se usa para la plantilla)
 var COLUMNAS = [
-  { campo: 'NUMERO',                     titulo: 'N.º',                                   re: /^n\.?\s*[ºo°]?\.?$|^numero$/ },
+  { campo: 'NUMERO',                     titulo: 'N.º Punto Crítico',                     re: /^(n\.?\s*[ºo°]?\.?|numero)(\s*(de )?punto critico)?$|^punto critico$/ },
   { campo: 'UF',                         titulo: 'UF',                                    re: /^uf$/ },
   { campo: 'RUTA_NACIONAL',              titulo: 'Ruta Nacional',                         re: /ruta/ },
   { campo: 'PR',                         titulo: 'PR',                                    re: /^pr$/ },
@@ -263,6 +263,23 @@ function leerExcel(archivo) {
         // Omitir filas sin identificación (p. ej. la fila de totales al final)
         if (!reg.NUMERO && !reg.UF && !reg.HALLAZGO) continue;
         filasCargue.push(reg);
+      }
+
+      // El N.º de punto crítico es obligatorio en todas las filas
+      if (enc.mapa.NUMERO === undefined) {
+        filasCargue = [];
+        mensajeCargue('error', 'El archivo no tiene la columna "N.º Punto Crítico", que es obligatoria.');
+        return;
+      }
+      var sinNumero = filasCargue.filter(function (r) { return !(Number(r.NUMERO) >= 1); });
+      if (sinNumero.length) {
+        var detalle = sinNumero.slice(0, 5).map(function (r) {
+          return '<li>' + $('<span>').text([r.UF, r.PR && 'PR ' + r.PR, r.HALLAZGO].filter(Boolean).join(' · ') || 'N.º "' + r.NUMERO + '"').html() + '</li>';
+        }).join('');
+        if (sinNumero.length > 5) detalle += '<li>y ' + (sinNumero.length - 5) + ' más</li>';
+        filasCargue = [];
+        mensajeCargue('error', sinNumero.length + ' fila(s) sin N.º de punto crítico válido. Complétalas en el Excel y vuelve a cargarlo:<ul style="margin:6px 0 0;padding-left:18px">' + detalle + '</ul>');
+        return;
       }
 
       if (!filasCargue.length) { mensajeCargue('error', 'La hoja "' + hoja + '" no tiene registros para cargar.'); return; }

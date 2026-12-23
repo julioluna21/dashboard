@@ -3,6 +3,7 @@ var idActual = 0;
 var cola = [];          // { file, dataUrl, estado }
 var evidencias = [];
 var evidenciaAbierta = null;
+var minEvid = 4, maxEvid = 6;   // el servidor envía los valores vigentes en listarEvidencias
 
 // Compresión: lado mayor máx. 1600 px, JPEG. Se baja la calidad hasta que el base64 quede
 // por debajo de ~800 KB (el servidor acepta hasta 900 KB y MySQL tiene un límite de 1 MB por consulta).
@@ -58,6 +59,7 @@ function cargarRegistros(seleccionado) {
 
 function seleccionar(id) {
   idActual = id;
+  evidencias = [];
   limpiarCola();
   if (!id) {
     $('#panel-registro').hide();
@@ -72,7 +74,7 @@ function seleccionar(id) {
       ? '<span class="snl-badge snl-badge-ok">Finalizado</span>'
       : '<span class="snl-badge snl-badge-pend">Pendiente</span>';
     var campos = [
-      ['N.º', d.NUMERO], ['UF', d.UF], ['Ruta', d.RUTA_NACIONAL], ['PR', d.PR], ['Tramo', d.TRAMO],
+      ['N.º Punto Crítico', d.NUMERO], ['UF', d.UF], ['Ruta', d.RUTA_NACIONAL], ['PR', d.PR], ['Tramo', d.TRAMO],
       ['Hallazgo', d.HALLAZGO], ['Esquema PMT', d.ESQUEMA_TIPICO_PMT], ['Longitud', d.LONGITUD],
       ['Coord. Norte', d.COORDENADA_NORTE], ['Coord. Este', d.COORDENADA_ESTE]
     ];
@@ -94,7 +96,10 @@ function urlImagen(idEv, descargar) {
 function cargarEvidencias() {
   $.getJSON(URL_SNL + '?op=listarEvidencias&id=' + idActual, function (r) {
     evidencias = r.data || [];
-    $('#total-evidencias').text('(' + evidencias.length + ')');
+    minEvid = r.min || minEvid;
+    maxEvid = r.max || maxEvid;
+    var faltan = minEvid - evidencias.length;
+    $('#total-evidencias').text('(' + evidencias.length + ' de ' + maxEvid + (faltan > 0 ? ' · faltan ' + faltan + ' para poder finalizar' : '') + ')');
     var $g = $('#galeria').empty();
     if (!evidencias.length) {
       $g.html('<div class="snl-vacio" style="grid-column:1/-1"><i class="ti ti-photo-off"></i>Este registro aún no tiene evidencias.</div>');
@@ -177,8 +182,12 @@ function comprimir(file) {
 }
 
 function agregarArchivos(files) {
+  var cupo = maxEvid - evidencias.length - cola.length;
+  var omitidas = 0;
   Array.prototype.forEach.call(files, function (f) {
     if (!/^image\/(jpeg|png|webp)$/.test(f.type)) { avisar('"' + f.name + '" no es una imagen JPG, PNG o WEBP.'); return; }
+    if (cupo <= 0) { omitidas++; return; }
+    cupo--;
     var item = { file: f, dataUrl: null, estado: 'Comprimiendo…' };
     cola.push(item);
     pintarCola();
@@ -191,6 +200,7 @@ function agregarArchivos(files) {
       pintarCola();
     });
   });
+  if (omitidas) avisar('Máximo ' + maxEvid + ' evidencias por registro (ya hay ' + evidencias.length + ' cargadas). Se omitieron ' + omitidas + ' imagen(es).');
 }
 
 function pintarCola() {
@@ -216,7 +226,7 @@ function subirCola() {
   if (!pendientes.length) { avisar('No hay imágenes listas para guardar.'); return; }
   $('#btnSubir').prop('disabled', true).html('<i class="fa fa-spinner fa-spin"></i> Guardando…');
   var desc = $('#descripcion-fotos').val();
-  var errores = 0;
+  var errores = 0, motivo = '';
 
   var siguiente = function (k) {
     if (k >= pendientes.length) {
@@ -226,7 +236,7 @@ function subirCola() {
       if (!cola.length) $('#descripcion-fotos').val('');
       cargarEvidencias();
       cargarRegistros(idActual);
-      if (errores) avisar(errores + ' imagen(es) no se pudieron guardar. Quedan en la lista para reintentar.');
+      if (errores) avisar(errores + ' imagen(es) no se pudieron guardar. Quedan en la lista para reintentar.' + (motivo ? ' ' + motivo : ''));
       return;
     }
     var it = pendientes[k];
@@ -237,7 +247,7 @@ function subirCola() {
       data: { idSenalizacion: idActual, imagen: it.dataUrl, nombre: nombre, descripcion: desc }
     }).done(function (r) {
       it.estado = r.ok ? 'Guardada' : 'Error';
-      if (!r.ok) errores++;
+      if (!r.ok) { errores++; motivo = r.msg; }
     }).fail(function () {
       it.estado = 'Error'; errores++;
     }).always(function () {
