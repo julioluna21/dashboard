@@ -146,10 +146,10 @@ include('header.php');
           <table border="0" cellspacing="0" cellpadding="0" id="tbllistado" style="width:100%;">
             <thead>
               <tr id="thead-ordenes">
-                <th style="min-width:150px;">Fecha Recepcion</th>
-                <th style="min-width:150px;">Fecha Emision</th>
-                <th style="min-width:150px;">Tipo Transaccion</th>
-                <th style="min-width:200px;">Codigo Transaccion</th>
+                <th style="min-width:150px;">Fecha Recepción</th>
+                <th style="min-width:150px;">Fecha Emisión</th>
+                <th style="min-width:150px;">Tipo Transacción</th>
+                <th style="min-width:200px;">Código Transacción</th>
                 <th style="min-width:100px;">Placa</th>
                 <th style="min-width:80px;">Categoria</th>
                 <th style="min-width:150px;">Peaje</th>
@@ -158,8 +158,8 @@ include('header.php');
                 <th style="min-width:150px;">Valor Inicial</th>
                 <th style="min-width:150px;">Valor Cobrado</th>
                 <th style="min-width:150px;">Valor Final</th>
-                <th style="min-width:150px;">Receptor Facturacion</th>
-                <th style="min-width:250px;">Cufe Dian</th>
+                <th style="min-width:150px;">Receptor Facturación</th>
+                <th style="min-width:250px;">CUFE Dian</th>
                 <th style="min-width:200px;">Fecha Carga</th>
               </tr>
             </thead>

@@ -93,7 +93,7 @@ label[for="miarchivo"]{
                               </div>	
 								
                               <div class="form-group col-lg-6 col-md-6 col-sm-6 col-xs-12">
-                                <label>Centro Operción:</label>
+                                <label>Centro Operación:</label>
                
                                 <select class="form-control" name="centro" id="centro" required>
 								</select>	
@@ -112,7 +112,7 @@ label[for="miarchivo"]{
                               </div>	
 								
 							 <div class="form-group col-lg-6 col-md-6 col-sm-6 col-xs-12">
-                                <label>Total trafico:</label>
+                                <label>Total Tráfico:</label>
                                 <input type="text" class="form-control" name="totaltrafico" id="totaltrafico" onkeypress="Numero(event)" onkeyup="puntostexto(event)" required>	
                                 
                               </div>	
@@ -121,12 +121,12 @@ label[for="miarchivo"]{
 				
 				              <div class="row">
                               <div class="form-group col-lg-6 col-md-6 col-sm-6 col-xs-12">
-                               <label>Total Recudo:</label>
+                               <label>Total Recaudo:</label>
                                <input type="text" class="form-control" name="totalrecudo" id="totalrecudo" onkeypress="Numero(event)" onkeyup="puntostexto(event)" required>	 
                               </div>
 								
 							 <div class="form-group col-lg-6 col-md-6 col-sm-6 col-xs-12">
-                               <label>Total Trafico Exclusivo:</label>
+                               <label>Total Tráfico Exclusivo:</label>
                                <input type="text" class="form-control" name="traficoex" id="traficoex" onkeypress="Numero(event)" onkeyup="puntostexto(event)" required>	 
                               </div>	
                              
@@ -134,12 +134,12 @@ label[for="miarchivo"]{
                 
                              <div class="row">
                               <div class="form-group col-lg-6 col-md-6 col-sm-6 col-xs-12">
-                               <label>Total Recudo Exclusivo:</label>
+                               <label>Total Recaudo Exclusivo:</label>
                                <input type="text" class="form-control" name="recudoex" id="recudoex" onkeypress="Numero(event)" onkeyup="puntostexto(event)" required>	 
                               </div>
 								
 							 <div class="form-group col-lg-6 col-md-6 col-sm-6 col-xs-12">
-                               <label>Trafico Exentos De Ley:</label>
+                               <label>Tráfico Exentos De Ley:</label>
                                <input type="text" class="form-control" name="traficoexentos" id="traficoexentos" onkeypress="Numero(event)" onkeyup="puntostexto(event)" required>	 
                               </div>	
                              
@@ -147,7 +147,7 @@ label[for="miarchivo"]{
 				
 				            <div class="row">
                               <div class="form-group col-lg-6 col-md-6 col-sm-6 col-xs-12">
-                               <label>Trafico Exento Conseción:</label>
+                               <label>Tráfico Exento Concesión:</label>
                                <input type="text" class="form-control" name="traficoConsecion" id="traficoConsecion" required>	 
                               </div>
 								
@@ -177,7 +177,7 @@ label[for="miarchivo"]{
 				         <form name="formrcsv" id="formrcsv" enctype="multipart/form-data" method="POST">
                             <div class="row">
                               <div class="form-group col-lg-6 col-md-6 col-sm-6 col-xs-12">
-                                <label>Centro Operción:</label>
+                                <label>Centro Operación:</label>
                
                                 <select class="form-control" name="centro" id="centro2" required>
 								</select>	
@@ -250,7 +250,7 @@ label[for="miarchivo"]{
             
               <div class="row">
                               <div class="form-group col-lg-3 col-md-3 col-sm-3 col-xs-12">
-                                <label>Centro Opertivo:</label>
+                                <label>Centro Operativo:</label>
                                  <select class="form-control"  id="centrobus" >
 								</select>	
                               </div>
@@ -279,12 +279,12 @@ label[for="miarchivo"]{
 							<th>CENTRO OPERATIVO</th>
                             <th>CATEGORÍA</th>
 							<th>FECHA REGISTRO</th>
-							<th>TOTAL TRÁICO</th>
-							<th>TOTAL RECUDO</th>
+							<th>TOTAL TRÁFICO</th>
+							<th>TOTAL RECAUDO</th>
 							<th>TOTAL TRÁFICO EXCLISIVOS</th>
-							<th>TOTAL RECUDO EXCLUSIVOS</th>
+							<th>TOTAL RECAUDO EXCLUSIVOS</th>
 							<th>TRÁFICO EXENTOS DE LEY</th>
-							<th>TRÁFICO EXENTOS DE CONSECIÓN</th>
+							<th>TRÁFICO EXENTOS DE CONCESIÓN</th>
 							<th style="min-width: 120px;">ACCIÓN</th>
 							
                         </tr>

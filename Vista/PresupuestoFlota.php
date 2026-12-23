@@ -21,7 +21,7 @@ if(in_array("M34",$modulosAcceso)){
                                                         <div class="modal-body">
                                                           
                                                <div class="form-group col-lg-12 col-md-12 col-sm-12 col-xs-12" style="text-align: center;">
-							                   <label id="texto">Numero RQ</label>
+							                   <label id="texto">Número RQ</label>
 							                   <input type="hidden" name="idPresupuesto" id="idPresupuesto2">
 											   <input type="hidden" name="estado"  value="5">   
 							                   <input type="text" class="form-control" name="Vestado" id="Vestado" required>
@@ -94,7 +94,7 @@ if(in_array("M34",$modulosAcceso)){
                                                         <div class="modal-body">
 															
 											   <div class="form-group col-lg-12 col-md-12 col-sm-12 col-xs-12" style="text-align: center;">
-							                   <label >Numero OC</label>
+							                   <label >Número OC</label>
 											   <input type="hidden" name="idPresupuesto" id="idPresupuesto3">
 											   <input type="hidden" name="estado"  value="4"> 	   
 							                   <input type="text" class="form-control" name="Vestado" id="Vestado2" required>
@@ -234,7 +234,7 @@ include('header.php');
 				            <div class="row">
 								
 							  <div class="form-group col-lg-6 col-md-6 col-sm-6 col-xs-12">
-                                <label>VEHICULO:</label>
+                                <label>VEHÍCULO:</label>
                                 <select class="form-control" name="vehiculo" id="vehiculo" required>
 								</select>
                               </div>	
@@ -261,7 +261,7 @@ include('header.php');
 				           <div class="row">
 							  	
                               <div class="form-group col-lg-6 col-md-6 col-sm-6 col-xs-12">
-                                <label>PYOYECTO:</label>
+                                <label>PROYECTO:</label>
                                 <input type="text" class="form-control" id="proyecto" readonly>
                               </div>
 								
@@ -417,7 +417,7 @@ include('header.php');
 					<table border="0" cellspacing="0" cellpadding="0" id="tbllistado" style="width:100%;">
                     <thead>
                         <tr>
-							<th style="min-width: 200px;">VEHICULO</th>
+							<th style="min-width: 200px;">VEHÍCULO</th>
                             <th style="min-width: 200px;">SERVICIO</th>
 							<th style="min-width: 200px;">PROYECTO</th>
 							<th>MANTENIMIENTO</th>
