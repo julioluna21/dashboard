@@ -194,7 +194,7 @@ frameborder="0" allowFullScreen="true"></iframe>
                   <nav id="segundanav">
                      <div class="nav nav-tabs nav-fill" id="nav-tab" role="tablist">
                       <a class="nav-item nav-link active" id="nav-home-tab" data-toggle="tab" href="#nav-home" role="tab" aria-controls="nav-home" aria-selected="true" onclick="mostrarcontrato(1)">EJECUCIÓN</a>
-					  <a class="nav-item nav-link" id="nav-contact-tab" data-toggle="tab" href="#nav-contact" role="tab" aria-controls="nav-contact" aria-selected="false" onclick="mostrarcontrato(2)">EXPERIENCÍA</a> 	                 
+					  <a class="nav-item nav-link" id="nav-contact-tab" data-toggle="tab" href="#nav-contact" role="tab" aria-controls="nav-contact" aria-selected="false" onclick="mostrarcontrato(2)">EXPERIENCIA</a> 	                 
                     </div>
                   </nav>
                   <div class="tab-content2 py-3 px-3 px-sm-0" id="nav-tabContent" style="width:100%">
@@ -253,7 +253,7 @@ frameborder="0" allowFullScreen="true"></iframe>
                      <thead>
                        <tr>
 					   <th>ENTIDAD CONTRATANTE</th>
-                       <th style="min-width: 300px;">NUMERO</th>
+                       <th style="min-width: 300px;">NÚMERO</th>
 					   <th>UEN CONTRATO</th>   
 					   <th >OBJETO</th>	   
 					   <th>DEPARTAMENTO</th>
@@ -261,7 +261,7 @@ frameborder="0" allowFullScreen="true"></iframe>
 					   <th >FECHA INICIAL</th>
                        <th >FECHA FINAL</th>	   
 					   <th>VALOR CONTRATO</th>	
-					   <th>PLAZO EN DIAS</th>	
+					   <th>PLAZO EN DÍAS</th>	
 					   <th >PLAZO EN MESES</th>		   
                         </tr>
                     </thead>
@@ -433,8 +433,8 @@ frameborder="0" allowFullScreen="true"></iframe>
 					   <th>TIPO NOVEDAD</th>
 					   <th>SISTEMA</th>	   
 					   <th>ESTADO</th>
-					   <th>CONTIGENCÍA</th>
-                       <th>PLACA CONTIGENCÍA</th>	   
+					   <th>CONTINGENCIA</th>
+                       <th>PLACA CONTINGENCIA</th>	   
 					   <th>FECHA INICIO</th>	
 					   <th>FECHA FINAL</th>	
 					   <th>TIEMPO</th>		   
@@ -516,7 +516,7 @@ frameborder="0" allowFullScreen="true"></iframe>
 								   
 								 <div class=" panel-body shadow-lg  p-3 mb-5 bg-white rounded" style="align-content: center;" id="">
 								<div class="modal-header">
-								<h5 class="modal-title" id="modal-preguntas-label">RENDIMIENTO POR TIPO DE VEHICULO</h5><span title="Agregar Registro" style="float:right"><button class="btn mostrar" style="background: #871F1B; color:white;"  onclick="mostrarpanel('C3')"><i class="fa fa-angle-double-down"></i></button></span></div>	
+								<h5 class="modal-title" id="modal-preguntas-label">RENDIMIENTO POR TIPO DE VEHÍCULO</h5><span title="Agregar Registro" style="float:right"><button class="btn mostrar" style="background: #871F1B; color:white;"  onclick="mostrarpanel('C3')"><i class="fa fa-angle-double-down"></i></button></span></div>	
 								<div id="C3"  class="mostrarDiv">		
 								<div style="border-top:2px solid #871F1D; text-align: center;">
 								<BR><h8 ></h8> 	
@@ -546,7 +546,7 @@ frameborder="0" allowFullScreen="true"></iframe>
 					   <th>PROYECTO</th>	   
 					   <th>MES</th>
 					   <th>GALONES</th>	   
-					   <th>KILOMETROS</th>
+					   <th>KILÓMETROS</th>
 					   <th>SERVICIOS</th>
                        <th>CANTIDAD PEAJES</th>	   
 					   <th>PEAJES</th>	
