@@ -48,7 +48,8 @@ switch ($_GET["op"]) {
                       $diastrancurridos=$intvl2->days; 
 		  
 		  
-		            $op=($diastrancurridos/$diastotales);
+		            // Contrato sin fechas válidas (p. ej. 0000-00-00): evita la división por cero
+		            $op = $diastotales > 0 ? ($diastrancurridos/$diastotales) : 0;
 		            if($op>1){
 					 $op=1;	
 					}

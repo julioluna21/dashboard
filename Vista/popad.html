@@ -1,29 +1,35 @@
-<html>
+<!DOCTYPE html>
+<html lang="es">
+ 
 <head>
-<link href="//maxcdn.bootstrapcdn.com/bootstrap/4.1.1/css/bootstrap.min.css" rel="stylesheet" id="bootstrap-css">
-<script src="//maxcdn.bootstrapcdn.com/bootstrap/4.1.1/js/bootstrap.min.js"></script>
-<script src="//cdnjs.cloudflare.com/ajax/libs/jquery/3.2.1/jquery.min.js"></script>
- <link href="../public/css/popad.css" rel="stylesheet">		
-</head>	
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+ 
+    <title>DASHBOARD</title>
+ 
+    <link href="../public/css/popad.css?v=2" rel="stylesheet">
+</head>
+ 
 <body>
-<div id="circle">
-  <div class="loader">
-    <div class="loader">
-        <div class="loader">
-           <div class="loader">
-            
-           </div>
-        </div>
+ 
+    <div id="circle">
+ 
+        <div class="ring ring-outer"></div>
+        <div class="ring ring-middle"></div>
+        <div class="ring ring-inner"></div>
+ 
+        <img src="../public/img/Logo1.png"
+             class="regency-logo"
+             alt="Regency">
+ 
     </div>
-  </div>
-</div> 
-	
-	<img src="../public/img/Logo1.png" >
+ 
+    <script>
+        setTimeout(() => {
+            window.location.replace("inicio.php");
+        }, 1700);
+    </script>
+ 
 </body>
-<script>
-    setTimeout(() => {
-    $(location).attr("href","inicio.php");
-    }, 1700);  
-</script>	
-	
+ 
 </html>
