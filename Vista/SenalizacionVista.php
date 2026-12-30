@@ -5,7 +5,7 @@ $modulosAcceso=explode(",",$_SESSION['perfil']);
 if(in_array("M45",$modulosAcceso)){
 include('header.php');
 ?>
-<link href="../public/css/senalizacion.css?v=7" rel="stylesheet">
+<link href="../public/css/senalizacion.css?v=9" rel="stylesheet">
 
 <div id="page-content-wrapper">
 <div class="snl-page">
@@ -87,7 +87,7 @@ include('header.php');
 
   <!-- Listado -->
   <div id="listadoregistros">
-    <div class="snl-kpis">
+    <div class="snl-kpis snl-kpis-4">
       <button type="button" class="snl-kpi activo" data-estado="TODOS">
         <span class="snl-kpi-icono total"><i class="ti ti-list-details"></i></span>
         <div><span>Total registros</span><strong id="kpi-total">0</strong></div>
@@ -104,20 +104,26 @@ include('header.php');
         <span class="snl-kpi-icono fin"><i class="ti ti-circle-check"></i></span>
         <div><span>Finalizados</span><strong id="kpi-fin">0</strong></div>
       </button>
-      <div class="snl-kpi snl-kpi-fijo" title="Señales con sus fotos completas sobre el total de señales requeridas en todos los puntos críticos">
-        <span class="snl-kpi-icono inst"><i class="ti ti-progress-check"></i></span>
-        <div><span>Instalación</span><strong id="kpi-pct">0%</strong><small id="kpi-senales"></small></div>
-      </div>
     </div>
 
     <div class="snl-graficas" id="graficas" style="display:none">
       <div class="snl-card">
-        <h2 class="snl-graf-tit">Estado actual</h2>
+        <div class="snl-inst-cab">
+          <h2 class="snl-graf-tit">Instalación</h2>
+          <div class="snl-inst-filtro">
+            <label for="filtro-fecha">Ver el día</label>
+            <input type="date" class="form-control" id="filtro-fecha" min="2000-01-01">
+            <button type="button" class="snl-btn snl-btn-sec" id="filtro-quitar" style="display:none">Ver todo</button>
+          </div>
+        </div>
+        <div id="graf-avance" aria-live="polite"></div>
+        <h2 class="snl-graf-tit snl-graf-sep">Estado actual</h2>
         <div id="graf-estado"></div>
       </div>
       <div class="snl-card">
         <h2 class="snl-graf-tit">Señales instaladas por fecha de instalación</h2>
         <p class="snl-graf-sub" id="graf-resumen"></p>
+        <div id="graf-alerta"></div>
         <div class="snl-graf-leyenda"><span><i class="linea-real"></i>Acumulado</span><span><i class="linea-total"></i>Total requerido</span><span><i class="g-barra-clave"></i>Instaladas ese día</span></div>
         <div id="graf-inst"></div>
         <details class="snl-graf-tabla"><summary>Ver detalle por día</summary><div class="snl-tabla-wrap" id="graf-dias"></div></details>
@@ -125,6 +131,7 @@ include('header.php');
     </div>
 
     <div class="snl-card">
+      <p class="snl-graf-sub" id="filtro-nota" style="display:none"></p>
       <div class="snl-tabla-wrap">
         <table id="tblsenalizacion" class="display">
           <thead>
@@ -189,8 +196,8 @@ include('header.php');
 
 <?php include('footer.php'); ?>
 <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
-<script type="text/javascript" src="../Ajax/SenalizacionGraficas.js?v=2"></script>
-<script type="text/javascript" src="../Ajax/SenalizacionAjax.js?v=8"></script>
+<script type="text/javascript" src="../Ajax/SenalizacionGraficas.js?v=4"></script>
+<script type="text/javascript" src="../Ajax/SenalizacionAjax.js?v=9"></script>
 <?php
 }else{
   echo "<script>window.location.replace('login.php');</script>";

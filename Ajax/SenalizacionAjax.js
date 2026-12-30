@@ -48,6 +48,14 @@ function init() {
     listar($(this).data('estado'));
   });
 
+  // Filtro por día de instalación: porcentaje, gráfica, detalle y tabla
+  $('#filtro-fecha').on('change', function () {
+    var f = this.value;
+    if (f && (f < '2000-01-01' || (datosGraf && f > datosGraf.hoy))) return;   // fecha a medio escribir o futura
+    filtrarFecha(f);
+  });
+  $('#filtro-quitar').on('click', function () { filtrarFecha(''); });
+
   $('#formsenalizacion').on('submit', guardar);
   $('#SR_30').on('input', ponerDiametro);
 
@@ -66,6 +74,16 @@ function init() {
 
 /* ------------------------------ Listado ------------------------------ */
 
+function filtrarFecha(f) {
+  if (f === fechaFiltro) return;
+  fechaFiltro = f;
+  $('#filtro-fecha').val(f);
+  $('#filtro-quitar').toggle(!!f);
+  $('#filtro-nota').toggle(!!f).html(f ? 'Puntos con señales instaladas el <strong>' + fechaCorta(f) + ' ' + f.slice(0, 4) + '</strong>.' : '');
+  pintarGraficas();
+  listar(estadoActual);
+}
+
 function listar(estado) {
   estadoActual = estado;
   tabla = $('#tblsenalizacion').DataTable({
@@ -78,11 +96,11 @@ function listar(estado) {
       infoEmpty: 'Sin registros',
       infoFiltered: '(filtrado de _MAX_)',
       zeroRecords: 'No hay registros que coincidan',
-      emptyTable: 'Aún no hay registros de señalización',
+      emptyTable: fechaFiltro ? 'No hay registros con señales instaladas ese día' : 'Aún no hay registros de señalización',
       paginate: { first: 'Primero', previous: 'Anterior', next: 'Siguiente', last: 'Último' }
     },
     ajax: {
-      url: URL_SNL + '?op=listar&estado=' + encodeURIComponent(estado),
+      url: URL_SNL + '?op=listar&estado=' + encodeURIComponent(estado) + '&fecha=' + encodeURIComponent(fechaFiltro),
       type: 'get',
       dataType: 'json',
       error: function (e) { console.log(e.responseText); }
@@ -108,8 +126,6 @@ function cargarTotales() {
     $('#kpi-total').text(r.data.TOTAL || 0);
     $('#kpi-pend').text(r.data.PENDIENTES || 0);
     $('#kpi-fin').text(r.data.FINALIZADOS || 0);
-    $('#kpi-pct').text(r.data.PORCENTAJE === null ? '—' : String(r.data.PORCENTAJE).replace('.', ',') + '%');
-    $('#kpi-senales').text((r.data.INSTALADAS || 0) + ' de ' + (r.data.SENALES || 0) + ' señales');
     $('#kpi-pendfoto').text(r.data.PEND_EVIDENCIA || 0);
   });
 }

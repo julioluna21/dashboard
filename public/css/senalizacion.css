@@ -149,6 +149,7 @@
 
 /* Avance de instalación */
 .snl-kpis.snl-kpis-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.snl-kpis.snl-kpis-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 .snl-kpi-fijo, .snl-kpi-fijo:hover { cursor: default; border-color: var(--border); box-shadow: var(--sombra-1); }
 .snl-kpi-icono.inst { background: var(--ok-soft); color: var(--ok); }
 .snl-kpi small { display: block; font-size: .75rem; color: var(--text-2); }
@@ -193,6 +194,25 @@
 .snl-est li strong, .snl-est li em { font-variant-numeric: tabular-nums; }
 .snl-est li em { font-style: normal; color: var(--text-2); width: 52px; text-align: right; }
 
+.snl-graf-sep { margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--border); }
+.snl-inst-cab, .snl-inst-filtro { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.snl-inst-cab { justify-content: space-between; margin-bottom: 8px; }
+.snl-inst-cab .snl-graf-tit { margin: 0; }
+.snl-inst-filtro label { margin: 0; font-size: .8125rem; color: var(--text-2); }
+.snl-inst-filtro .form-control { width: 150px; }
+.snl-inst-num { display: flex; align-items: baseline; gap: 10px; font-size: .8125rem; color: var(--text-2); }
+.snl-inst-num strong { font-size: 1.625rem; line-height: 1.15; color: var(--text); font-variant-numeric: tabular-nums; }
+.snl-inst-dia { display: flex; flex-wrap: wrap; gap: 4px 18px; margin: 10px 0 0; font-size: .8125rem; color: var(--text-2); }
+.snl-inst-dia strong { color: var(--text); }
+.snl-graf-alerta {
+  font-size: .8125rem; margin: 0 0 10px; padding: 8px 12px; border-radius: 8px; color: var(--text);
+  background: var(--danger-soft);
+}
+.snl-graf-alerta i, .snl-falta { color: var(--danger); }
+.snl-graf-alerta i { margin-right: 4px; }
+.snl-falta, .snl-cumple { font-weight: 600; }
+.snl-cumple { color: var(--ok); }
+.g-alerta { fill: var(--danger); }
 .snl-graf-leyenda { display: flex; gap: 18px; font-size: .75rem; color: var(--text-2); margin-bottom: 4px; }
 .linea-total, .linea-real { display: inline-block; width: 18px; margin-right: 6px; vertical-align: middle; border-top: 2px solid var(--g-real); }
 .linea-total { border-top: 2px dashed var(--text-2); }
@@ -207,6 +227,7 @@
 .g-total { stroke: var(--text-2); stroke-dasharray: 6 4; }
 .g-real { stroke: var(--g-real); }
 .g-dia { fill: var(--g-real); }
+.g-tenue { opacity: .35; }
 .g-barra-clave { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; background: var(--g-real); }
 .g-panel { font-size: 11px; font-weight: 600; fill: var(--text-2); }
 .g-punto { fill: var(--g-real); stroke: var(--surface); stroke-width: 2; }
@@ -249,10 +270,10 @@ button.snl-foto { padding: 0; text-align: left; color: var(--text); width: 100%;
 
 @media (max-width: 1100px) {
   .snl-graficas { grid-template-columns: minmax(0, 1fr); }
-  .snl-grid, .snl-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .snl-grid, .snl-kpis, .snl-kpis.snl-kpis-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 640px) {
-  .snl-grid, .snl-kpis, .snl-kpis.snl-kpis-3, .snl-selector { grid-template-columns: minmax(0, 1fr); }
+  .snl-grid, .snl-kpis, .snl-kpis.snl-kpis-3, .snl-kpis.snl-kpis-4, .snl-selector { grid-template-columns: minmax(0, 1fr); }
   .snl-senal-cab { flex-wrap: wrap; }
   .snl-grid .snl-ancho-2 { grid-column: span 1; }
   .snl-form-pie-botones { width: 100%; }

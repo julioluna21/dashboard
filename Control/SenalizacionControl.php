@@ -181,11 +181,12 @@ switch ($op) {
         $resumen = $modelo->resumenAvance();
         $dias    = $modelo->instaladasPorDia();
         if (!$resumen || $dias === false) responder(false, 'No se pudo consultar el avance.');
-        responder(true, '', array('resumen' => $resumen, 'dias' => $dias, 'hoy' => date('Y-m-d')));
+        responder(true, '', array('resumen' => $resumen, 'dias' => $dias, 'hoy' => date('Y-m-d'), 'metaDiaria' => Senalizacion::META_DIARIA));
 
     case 'listar':
         $estado = strtoupper($_GET['estado'] ?? 'TODOS');
-        $rs = $modelo->listar($estado);
+        $fecha  = (string)($_GET['fecha'] ?? '');   // filtro por día de instalación
+        $rs = $modelo->listar($estado, $fecha === '' ? '' : exigirFecha($fecha));
         $data = array();
         while ($rs && $r = $rs->fetch_assoc()) {
             $rid = (int)$r['ID_SENALIZACION'];

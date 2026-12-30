@@ -41,6 +41,9 @@ class Senalizacion
     const MIN_FOTOS = 4;
     const MAX_FOTOS = 6;
 
+    /** Meta: señales instaladas que se esperan como mínimo cada día. */
+    const META_DIARIA = 23;
+
     /** TIPO_SENAL => columna de cantidad y código. El número se guarda en la base: no reordenar. */
     const TIPOS = array(
         1 => array('campo' => 'SR_30',   'codigo' => 'SR-30'),
@@ -226,18 +229,27 @@ class Senalizacion
         return $total > 0 ? floor($instaladas * 1000 / $total) / 10 : null;
     }
 
-    /** Lista con avance. $estado: PENDIENTE | PEND_EVIDENCIA (pendientes con alguna foto) | FINALIZADO | TODOS */
-    public function listar($estado = 'TODOS')
+    /** Lista con avance. $estado: PENDIENTE | PEND_EVIDENCIA (pendientes con alguna foto) | FINALIZADO | TODOS.
+     *  $fecha (AAAA-MM-DD, opcional): solo puntos con señales completas instaladas ese día. */
+    public function listar($estado = 'TODOS', $fecha = '')
     {
         $sql = "SELECT * FROM (" . $this->sqlAvance() . ") t";
         $orden = " ORDER BY t.NUMERO, t.ID_SENALIZACION";
+        $donde = array(); $tipos = ''; $valores = array();
         if ($estado === 'PEND_EVIDENCIA') {
-            $stmt = $this->bindEjecutar("$sql WHERE t.ESTADO = 'PENDIENTE' AND t.TOTAL_FOTOS > 0 $orden", '', array());
+            $donde[] = "t.ESTADO = 'PENDIENTE' AND t.TOTAL_FOTOS > 0";
         } elseif (in_array($estado, self::ESTADOS)) {
-            $stmt = $this->bindEjecutar("$sql WHERE t.ESTADO = ? $orden", 's', array($estado));
-        } else {
-            $stmt = $this->bindEjecutar("$sql $orden", '', array());
+            $donde[] = 't.ESTADO = ?'; $tipos .= 's'; $valores[] = $estado;
         }
+        if ($fecha !== '') {
+            $donde[] = "t.ID_SENALIZACION IN (
+                SELECT e.ID_SENALIZACION FROM senalizacion_evidencia e
+                INNER JOIN (SELECT ID_EVIDENCIA_DETALLE FROM senalizacion_evidencia_detalle
+                            GROUP BY ID_EVIDENCIA_DETALLE HAVING COUNT(*) >= " . self::MIN_FOTOS . ") d ON d.ID_EVIDENCIA_DETALLE = e.ID_EVIDENCIA
+                WHERE e.FECHA_INSTALACION = ?)";
+            $tipos .= 's'; $valores[] = $fecha;
+        }
+        $stmt = $this->bindEjecutar($sql . ($donde ? ' WHERE ' . implode(' AND ', $donde) : '') . $orden, $tipos, $valores);
         return $stmt ? $stmt->get_result() : false;
     }
 
