@@ -28,7 +28,7 @@ var COLUMNAS = [
 ];
 // Cantidades: vacías valen 0. Las cinco primeras son señales; la barrera plástica no.
 var CANTIDADES = ['SR_30', 'SPP0_26', 'SPP0_42', 'SPO_04', 'SIO_27', 'BARRERA_PLASTICA'];
-var DIAMETRO_SR_30 = 'D 75';   // siempre es el mismo; el servidor también lo asigna
+var DIAMETRO_SR_30 = 'D 75'; // Valor por defecto si no se especifica en el registro
 // Orden real del Excel para la plantilla
 var ORDEN_PLANTILLA = ['NUMERO','UF','RUTA_NACIONAL','PR','TRAMO','COORDENADA_NORTE','COORDENADA_ESTE','LONGITUD','HALLAZGO',
   'ESQUEMA_TIPICO_PMT','SR_30','DIAMETRO_SR_30','SPP0_26','SPP0_42','SPO_04','TAMANO_SENALES_PREVENTIVAS','SIO_27',
@@ -57,7 +57,6 @@ function init() {
   $('#filtro-quitar').on('click', function () { filtrarFecha(''); });
 
   $('#formsenalizacion').on('submit', guardar);
-  $('#SR_30').on('input', ponerDiametro);
 
   // Cargue masivo
   $('#archivo-excel').on('change', function () { if (this.files[0]) leerExcel(this.files[0]); });
@@ -161,10 +160,6 @@ function limpiar() {
   $('#id').val('');
 }
 
-function ponerDiametro() {
-  $('#DIAMETRO_SR_30').val(Number($('#SR_30').val()) > 0 ? DIAMETRO_SR_30 : '');
-}
-
 function guardar(e) {
   e.preventDefault();
   $('#btnGuardar').prop('disabled', true);
@@ -193,8 +188,7 @@ function mostrar(id) {
     COLUMNAS.forEach(function (c) { $('#' + c.campo).val(r.data[c.campo] === null ? '' : r.data[c.campo]); });
     // Registros anteriores con cantidades vacías: equivalen a 0
     CANTIDADES.forEach(function (c) { if (r.data[c] === null) $('#' + c).val(0); });
-    ponerDiametro();
-    $('#ESTADO').val(r.data.ESTADO);
+    if (!r.data.DIAMETRO_SR_30) $('#DIAMETRO_SR_30').val(DIAMETRO_SR_30);
     $('#form-titulo-texto').text('Editar registro' + (r.data.NUMERO !== null ? ' N.º ' + r.data.NUMERO : ''));
     mostrarform(true);
   }, 'json');

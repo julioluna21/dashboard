@@ -81,9 +81,6 @@
   display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
   padding-top: 16px; border-top: 1px solid var(--border);
 }
-.snl-form-pie .snl-campo { flex-direction: row; align-items: center; gap: 10px; }
-.snl-form-pie .snl-campo label { margin: 0; }
-.snl-form-pie .snl-campo select { width: 180px; }
 .snl-form-pie-botones { display: flex; gap: 8px; margin-left: auto; }
 
 /* Tabla */

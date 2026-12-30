@@ -5,7 +5,7 @@ $modulosAcceso=explode(",",$_SESSION['perfil']);
 if(in_array("M45",$modulosAcceso)){
 include('header.php');
 ?>
-<link href="../public/css/senalizacion.css?v=9" rel="stylesheet">
+<link href="../public/css/senalizacion.css?v=10" rel="stylesheet">
 
 <div id="page-content-wrapper">
 <div class="snl-page">
@@ -57,7 +57,7 @@ include('header.php');
         <p class="snl-ayuda">Asigna al menos 1 señal por instalar. Las cantidades que dejes vacías se guardan como 0. En Evidencias se pedirán mínimo 4 fotos por cada señal.</p>
         <div class="snl-grid">
           <div class="snl-campo"><label for="SR_30" title="SR-30 (30 km/h)">SR-30 (30 km/h)</label><input type="number" min="0" max="9999" step="1" class="form-control" name="SR_30" id="SR_30" placeholder="Cantidad"></div>
-          <div class="snl-campo"><label for="DIAMETRO_SR_30" title="Diámetro SR-30 (30 km/h)">Diámetro SR-30</label><input type="text" class="form-control" name="DIAMETRO_SR_30" id="DIAMETRO_SR_30" readonly tabindex="-1" placeholder="No aplica"></div>
+          <div class="snl-campo"><label for="DIAMETRO_SR_30" title="Diámetro SR-30 (30 km/h)">Diámetro SR-30</label><input type="text" class="form-control" name="DIAMETRO_SR_30" id="DIAMETRO_SR_30" value="D 75" maxlength="50"></div>
           <div class="snl-campo"><label for="SPP0_26">SPP0-26</label><input type="number" min="0" max="9999" step="1" class="form-control" name="SPP0_26" id="SPP0_26" placeholder="Cantidad"></div>
           <div class="snl-campo"><label for="SPP0_42">SPP0-42</label><input type="number" min="0" max="9999" step="1" class="form-control" name="SPP0_42" id="SPP0_42" placeholder="Cantidad"></div>
           <div class="snl-campo"><label for="SPO_04">SPO-04</label><input type="number" min="0" max="9999" step="1" class="form-control" name="SPO_04" id="SPO_04" placeholder="Cantidad"></div>
@@ -70,13 +70,6 @@ include('header.php');
       </div>
 
       <div class="snl-form-pie">
-        <div class="snl-campo">
-          <label for="ESTADO">Estado</label>
-          <select class="form-control" name="ESTADO" id="ESTADO">
-            <option value="PENDIENTE">Pendiente</option>
-            <option value="FINALIZADO">Finalizado</option>
-          </select>
-        </div>
         <div class="snl-form-pie-botones">
           <button type="button" class="snl-btn snl-btn-sec" onclick="cancelarform()"><i class="ti ti-arrow-left"></i> Cancelar</button>
           <button type="submit" class="snl-btn snl-btn-primario" id="btnGuardar"><i class="ti ti-device-floppy"></i> Guardar</button>
@@ -197,7 +190,7 @@ include('header.php');
 <?php include('footer.php'); ?>
 <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
 <script type="text/javascript" src="../Ajax/SenalizacionGraficas.js?v=4"></script>
-<script type="text/javascript" src="../Ajax/SenalizacionAjax.js?v=9"></script>
+<script type="text/javascript" src="../Ajax/SenalizacionAjax.js?v=10"></script>
 <?php
 }else{
   echo "<script>window.location.replace('login.php');</script>";

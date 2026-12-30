@@ -88,7 +88,9 @@ class Senalizacion
         foreach (self::CANTIDADES as $campo => $nombre) {
             if ($out[$campo] === null) $out[$campo] = 0;
         }
-        $out['DIAMETRO_SR_30'] = (int)$out['SR_30'] > 0 ? self::DIAMETRO_SR_30 : null;
+        // Sin SR-30 no aplica; con SR-30 y sin indicarlo, se usa el habitual
+        $diametro = in_array($out['DIAMETRO_SR_30'], array(null, '-'), true) ? self::DIAMETRO_SR_30 : mb_substr($out['DIAMETRO_SR_30'], 0, 50, 'UTF-8');
+        $out['DIAMETRO_SR_30'] = (int)$out['SR_30'] > 0 ? $diametro : null;
         $out['ESTADO'] = in_array(strtoupper((string)$out['ESTADO']), self::ESTADOS) ? strtoupper($out['ESTADO']) : 'PENDIENTE';
         return $out;
     }
@@ -344,7 +346,7 @@ class Senalizacion
     private static function requisitos($tipo, array $reg)
     {
         if ($tipo === 1) {
-            $r = array('Velocidad' => '30 km/h', 'Diámetro' => self::DIAMETRO_SR_30);
+            $r = array('Velocidad' => '30 km/h', 'Diámetro' => $reg['DIAMETRO_SR_30'] ?: self::DIAMETRO_SR_30);
         } elseif ($tipo === 5) {
             $r = array('Mensaje' => $reg['MENSAJE_SIO_27'], 'Tablero' => $reg['TAMANO_TABLERO_SIO_27']);
         } else {

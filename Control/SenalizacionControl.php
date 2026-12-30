@@ -48,7 +48,7 @@ $id = isset($_POST['id']) ? (int)$_POST['id'] : 0;
 const MAX_BASE64 = 900 * 1024;
 
 /** Corta la petición si a alguna señal de $reg le faltan fotos para poder finalizar. */
-function exigirSenalesCompletas($modelo, $reg)
+function exigirSenalesCompletas($modelo, $reg, $aviso = 'No se puede finalizar. ')
 {
     if (!$reg) responder(false, 'Registro no encontrado');
     $senales = $modelo->senales($reg);
@@ -65,7 +65,7 @@ function exigirSenalesCompletas($modelo, $reg)
     }
     if ($faltan) {
         $resto = count($faltan) - 6;
-        responder(false, 'No se puede finalizar. Cada señal necesita mínimo ' . Senalizacion::MIN_FOTOS . ' fotos. '
+        responder(false, $aviso . 'Cada señal necesita mínimo ' . Senalizacion::MIN_FOTOS . ' fotos. '
             . implode('; ', array_slice($faltan, 0, 6)) . ($resto > 0 ? "; y $resto señales más" : '') . '.');
     }
 }
@@ -94,6 +94,10 @@ switch ($op) {
         foreach (array_keys(Senalizacion::CAMPOS) as $campo) {
             $fila[$campo] = $_POST[$campo] ?? '';
         }
+        // El estado no se edita aquí: lo nuevo entra Pendiente y lo existente conserva el suyo (se cambia desde el listado)
+        $anterior = $id > 0 ? $modelo->mostrar($id) : null;
+        if ($id > 0 && !$anterior) responder(false, 'Registro no encontrado');
+        $fila['ESTADO'] = $anterior ? $anterior['ESTADO'] : 'PENDIENTE';
         $normal = Senalizacion::normalizar($fila);
         if (!Senalizacion::numeroValido($normal)) {
             responder(false, 'El N.º de punto crítico es obligatorio.');
@@ -105,14 +109,9 @@ switch ($op) {
         if ($malas) {
             responder(false, 'La cantidad de ' . implode(', ', $malas) . ' debe ser un número entero desde 0.');
         }
-        $anterior = $id > 0 ? $modelo->mostrar($id) : null;
-        if ($id > 0 && !$anterior) responder(false, 'Registro no encontrado');
         // Los puntos que ya venían sin señales (cargue masivo) se pueden corregir sin asignarlas todavía
         if (Senalizacion::totalSenales($normal) === 0 && (!$anterior || Senalizacion::totalSenales($anterior) > 0)) {
             responder(false, 'El punto crítico debe tener al menos 1 señal por instalar (SR-30, SPP0-26, SPP0-42, SPO-04 o SIO-27).');
-        }
-        if ($id === 0 && $normal['ESTADO'] === 'FINALIZADO') {
-            responder(false, 'Un registro nuevo debe quedar Pendiente: primero hay que cargar las fotos de cada señal.');
         }
         $cambianCantidades = false;
         if ($anterior) {
@@ -126,8 +125,9 @@ switch ($op) {
             }
         }
         // Un registro que ya estaba finalizado se puede seguir editando, salvo que cambien las señales requeridas.
-        if ($normal['ESTADO'] === 'FINALIZADO' && ($anterior['ESTADO'] !== 'FINALIZADO' || $cambianCantidades)) {
-            exigirSenalesCompletas($modelo, array_merge($anterior, $normal));
+        if ($normal['ESTADO'] === 'FINALIZADO' && $cambianCantidades) {
+            exigirSenalesCompletas($modelo, array_merge($anterior, $normal),
+                'Este punto está finalizado y con ese cambio quedaría incompleto. Márcalo como pendiente en el listado y vuelve a editarlo. ');
         }
         if ($id > 0) {
             $ok = $modelo->editar($id, $fila);
@@ -218,7 +218,7 @@ switch ($op) {
             $data[] = array(
                 e($r['NUMERO']), e($r['UF']), e($r['RUTA_NACIONAL']), e($r['PR']), e($r['TRAMO']),
                 e($r['COORDENADA_NORTE']), e($r['COORDENADA_ESTE']), e($r['LONGITUD']), e($r['HALLAZGO']),
-                e($r['ESQUEMA_TIPICO_PMT']), (int)$r['SR_30'], (int)$r['SR_30'] > 0 ? Senalizacion::DIAMETRO_SR_30 : '', (int)$r['SPP0_26'],
+                e($r['ESQUEMA_TIPICO_PMT']), (int)$r['SR_30'], (int)$r['SR_30'] > 0 ? e($r['DIAMETRO_SR_30'] ?: Senalizacion::DIAMETRO_SR_30) : '', (int)$r['SPP0_26'],
                 (int)$r['SPP0_42'], (int)$r['SPO_04'], e($r['TAMANO_SENALES_PREVENTIVAS']), (int)$r['SIO_27'],
                 e($r['MENSAJE_SIO_27']), e($r['TAMANO_TABLERO_SIO_27']), (int)$r['BARRERA_PLASTICA'],
                 $avance, $badge, '<div class="snl-acciones">' . $bot . '</div>',
