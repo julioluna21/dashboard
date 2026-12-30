@@ -153,12 +153,13 @@ $iniciales = mb_strtoupper(mb_substr($partesNombre[0] ?? '', 0, 1) . mb_substr($
         </ul>
       </li><?php } ?>
 
-      <?php if (permiso("M45", "M46")) { ?>
+      <?php if (permiso("M45", "M46", "M47")) { ?>
       <li class="sb-group">
         <button type="button" class="sb-group-toggle" aria-expanded="false"><i class="ti ti-traffic-cone"></i><span>Señalización</span><i class="ti ti-chevron-right sb-caret"></i></button>
         <ul class="sb-sub">
           <?php if (permiso("M45")) { ?><li><a class="sb-link" href="SenalizacionVista.php"><i class="ti ti-road-sign"></i><span>Señalización</span></a></li><?php } ?>
           <?php if (permiso("M46")) { ?><li><a class="sb-link" href="EvidenciasSenalizacionVista.php"><i class="ti ti-camera"></i><span>Evidencias</span></a></li><?php } ?>
+          <?php if (permiso("M47")) { ?><li><a class="sb-link" href="ReporteEvidenciasVista.php"><i class="ti ti-report-search"></i><span>Reporte de evidencias</span></a></li><?php } ?>
         </ul>
       </li><?php } ?>
 

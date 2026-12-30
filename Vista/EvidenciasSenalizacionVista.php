@@ -5,7 +5,7 @@ $modulosAcceso=explode(",",$_SESSION['perfil']);
 if(in_array("M46",$modulosAcceso)){
 include('header.php');
 ?>
-<link href="../public/css/senalizacion.css?v=3" rel="stylesheet">
+<link href="../public/css/senalizacion.css?v=6" rel="stylesheet">
 
 <div id="page-content-wrapper">
 <div class="snl-page">
@@ -13,7 +13,7 @@ include('header.php');
   <div class="snl-head">
     <div>
       <h1><i class="ti ti-camera"></i> Evidencias de señalización</h1>
-      <p>Registro fotográfico asociado a cada cargue de señalización.</p>
+      <p>Registro fotográfico de cada señal instalada en los puntos críticos.</p>
     </div>
     <?php if(in_array("M45",$modulosAcceso)){ ?>
     <div class="snl-head-acciones">
@@ -33,7 +33,7 @@ include('header.php');
         </select>
       </div>
       <div class="snl-campo">
-        <label for="sel-senalizacion">Registro de señalización</label>
+        <label for="sel-senalizacion">Punto crítico</label>
         <select class="form-control" id="sel-senalizacion" style="width:100%"></select>
       </div>
     </div>
@@ -46,38 +46,17 @@ include('header.php');
 
     <div class="snl-card">
       <div class="snl-form-seccion" style="margin-bottom:0">
-        <h3><i class="ti ti-upload"></i> Cargar evidencias</h3>
-        <label class="snl-drop" id="drop-fotos">
-          <i class="ti ti-photo-up"></i>
-          <span><strong>Arrastra las fotos aquí</strong> o haz clic para seleccionarlas</span>
-          <small>Mínimo 4 y máximo 6 fotos por registro · JPG, PNG o WEBP · se comprimen automáticamente antes de guardarse</small>
-          <input type="file" id="archivo-fotos" accept="image/jpeg,image/png,image/webp" multiple>
-        </label>
-        <div class="snl-cola" id="cola-fotos"></div>
-        <div id="zona-subir" style="display:none; margin-top:12px">
-          <div class="snl-campo">
-            <label for="descripcion-fotos">Descripción (opcional, aplica a todas las fotos de este cargue)</label>
-            <input type="text" class="form-control" id="descripcion-fotos" maxlength="500" placeholder="Ej: Instalación de señales SIO-27 en PR 58">
-          </div>
-          <div class="snl-form-pie">
-            <div class="snl-form-pie-botones">
-            <button type="button" class="snl-btn snl-btn-sec" onclick="limpiarCola()">Quitar todas</button>
-            <button type="button" class="snl-btn snl-btn-primario" id="btnSubir" onclick="subirCola()"><i class="ti ti-device-floppy"></i> Guardar evidencias</button>
-            </div>
-          </div>
-        </div>
+        <h3><i class="ti ti-traffic-cone"></i> Señales requeridas en este punto</h3>
+        <div id="requeridas"></div>
       </div>
     </div>
 
-    <div class="snl-card">
-      <div class="snl-form-seccion" style="margin-bottom:12px"><h3><i class="ti ti-photo"></i> Evidencias cargadas <span id="total-evidencias"></span></h3></div>
-      <div class="snl-galeria" id="galeria"></div>
-    </div>
+    <div id="lista-senales"></div>
   </div>
 
   <div class="snl-card snl-vacio" id="sin-seleccion">
     <i class="ti ti-photo-search"></i>
-    Selecciona un registro de señalización para ver y cargar sus evidencias.
+    Selecciona un punto crítico para ver sus señales y cargar las fotos de cada una.
   </div>
 
 </div>
@@ -110,7 +89,7 @@ include('header.php');
 
 <?php include('footer.php'); ?>
 <script>var ID_INICIAL = <?php echo isset($_GET['id']) ? (int)$_GET['id'] : 0; ?>;</script>
-<script type="text/javascript" src="../Ajax/EvidenciasSenalizacionAjax.js?v=3"></script>
+<script type="text/javascript" src="../Ajax/EvidenciasSenalizacionAjax.js?v=6"></script>
 <?php
 }else{
   echo "<script>window.location.replace('login.php');</script>";

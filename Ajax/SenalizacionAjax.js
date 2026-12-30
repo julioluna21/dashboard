@@ -26,6 +26,9 @@ var COLUMNAS = [
   { campo: 'SIO_27',                     titulo: 'SIO-27',                                re: /^sio-?\s?27$/ },
   { campo: 'BARRERA_PLASTICA',           titulo: 'Barrera Plástica (Maletines 200X50X100)', re: /barrera/ }
 ];
+// Cantidades: vacías valen 0. Las cinco primeras son señales; la barrera plástica no.
+var CANTIDADES = ['SR_30', 'SPP0_26', 'SPP0_42', 'SPO_04', 'SIO_27', 'BARRERA_PLASTICA'];
+var DIAMETRO_SR_30 = 'D 75';   // siempre es el mismo; el servidor también lo asigna
 // Orden real del Excel para la plantilla
 var ORDEN_PLANTILLA = ['NUMERO','UF','RUTA_NACIONAL','PR','TRAMO','COORDENADA_NORTE','COORDENADA_ESTE','LONGITUD','HALLAZGO',
   'ESQUEMA_TIPICO_PMT','SR_30','DIAMETRO_SR_30','SPP0_26','SPP0_42','SPO_04','TAMANO_SENALES_PREVENTIVAS','SIO_27',
@@ -46,6 +49,7 @@ function init() {
   });
 
   $('#formsenalizacion').on('submit', guardar);
+  $('#SR_30').on('input', ponerDiametro);
 
   // Cargue masivo
   $('#archivo-excel').on('change', function () { if (this.files[0]) leerExcel(this.files[0]); });
@@ -85,16 +89,27 @@ function listar(estado) {
     },
     pageLength: 15,
     order: [[0, 'asc']],
-    columnDefs: [{ targets: [20, 21], orderable: false }]
+    columnDefs: [
+      { targets: [21, 22], orderable: false },
+      // La columna Instalación se ordena por el porcentaje (sin señales = -1)
+      { targets: 20, render: function (v, tipo) {
+          if (tipo !== 'sort' && tipo !== 'type') return v;
+          var m = /([\d,]+)%<\/strong>/.exec(v);
+          return m ? parseFloat(m[1].replace(',', '.')) : -1;
+      } }
+    ]
   });
 }
 
 function cargarTotales() {
+  cargarGraficas();
   $.getJSON(URL_SNL + '?op=totales', function (r) {
     if (!r.ok) return;
     $('#kpi-total').text(r.data.TOTAL || 0);
     $('#kpi-pend').text(r.data.PENDIENTES || 0);
     $('#kpi-fin').text(r.data.FINALIZADOS || 0);
+    $('#kpi-pct').text(r.data.PORCENTAJE === null ? '—' : String(r.data.PORCENTAJE).replace('.', ',') + '%');
+    $('#kpi-senales').text((r.data.INSTALADAS || 0) + ' de ' + (r.data.SENALES || 0) + ' señales');
     $('#kpi-pendfoto').text(r.data.PEND_EVIDENCIA || 0);
   });
 }
@@ -130,6 +145,10 @@ function limpiar() {
   $('#id').val('');
 }
 
+function ponerDiametro() {
+  $('#DIAMETRO_SR_30').val(Number($('#SR_30').val()) > 0 ? DIAMETRO_SR_30 : '');
+}
+
 function guardar(e) {
   e.preventDefault();
   $('#btnGuardar').prop('disabled', true);
@@ -156,6 +175,9 @@ function mostrar(id) {
     limpiar();
     $('#id').val(r.data.ID_SENALIZACION);
     COLUMNAS.forEach(function (c) { $('#' + c.campo).val(r.data[c.campo] === null ? '' : r.data[c.campo]); });
+    // Registros anteriores con cantidades vacías: equivalen a 0
+    CANTIDADES.forEach(function (c) { if (r.data[c] === null) $('#' + c).val(0); });
+    ponerDiametro();
     $('#ESTADO').val(r.data.ESTADO);
     $('#form-titulo-texto').text('Editar registro' + (r.data.NUMERO !== null ? ' N.º ' + r.data.NUMERO : ''));
     mostrarform(true);
@@ -282,11 +304,31 @@ function leerExcel(archivo) {
         return;
       }
 
+      // Cantidades vacías (o "-") valen 0
+      var incompletas = [];
+      filasCargue.forEach(function (r) {
+        CANTIDADES.forEach(function (c) { if (r[c] === '' || r[c] === '-') r[c] = '0'; });
+        var malas = CANTIDADES.filter(function (c) { return !/^\d{1,4}$/.test(r[c]); });
+        if (malas.length) incompletas.push('N.º ' + r.NUMERO + ' (' + [r.UF, r.PR && 'PR ' + r.PR].filter(Boolean).join(', ') + '): ' + malas.map(function (c) { return c === 'BARRERA_PLASTICA' ? 'Barrera plástica' : c.replace('_', '-'); }).join(', '));
+      });
+      if (incompletas.length) {
+        filasCargue = [];
+        mensajeCargue('error', incompletas.length + ' fila(s) con cantidades no válidas (deben ser números enteros desde 0). Corrígelas en el Excel y vuelve a cargarlo:' +
+          '<ul class="snl-lista-error">' + incompletas.map(function (t) { return '<li>' + $('<span>').text(t).html() + '</li>'; }).join('') + '</ul>');
+        return;
+      }
+
       if (!filasCargue.length) { mensajeCargue('error', 'La hoja "' + hoja + '" no tiene registros para cargar.'); return; }
 
       var html = '<i class="fa fa-check-circle"></i> Hoja <b>' + $('<span>').text(hoja).html() + '</b>: ' + filasCargue.length + ' registros listos para cargar.';
       if (faltantes.length) html += '<br><small>Columnas no encontradas (quedarán vacías): ' + $('<span>').text(faltantes.join(', ')).html() + '</small>';
-      mensajeCargue(faltantes.length ? 'info' : 'ok', html);
+      // Entran, pero no se podrán finalizar hasta asignarles una señal
+      var sinSenales = filasCargue.filter(function (r) { return !CANTIDADES.slice(0, 5).some(function (c) { return Number(r[c]) > 0; }); });
+      if (sinSenales.length) {
+        html += '<br><b>' + sinSenales.length + ' punto(s) sin señales:</b> N.º ' + $('<span>').text(sinSenales.map(function (r) { return r.NUMERO; }).join(', ')).html() +
+          '.<br><small>Se cargarán, pero no se podrán finalizar hasta agregarles al menos 1 señal por instalar.</small>';
+      }
+      mensajeCargue(faltantes.length || sinSenales.length ? 'info' : 'ok', html);
       pintarVistaPrevia();
       $('#btnCargar').prop('disabled', false);
     } catch (err) {

@@ -227,6 +227,9 @@ include('header.php');
                      <label>Evidencias Señalización:</label>
                     <SPAN title="Evidencias Señalización" style="float:right">
                     <input type="checkbox" class="" name="permiso[]" id="M46" value="M46"  /></SPAN><br>
+                     <label>Reporte Evidencias Señalización:</label>
+                    <SPAN title="Reporte Evidencias Señalización" style="float:right">
+                    <input type="checkbox" class="" name="permiso[]" id="M47" value="M47"  /></SPAN><br>
 
                             </div>
 								

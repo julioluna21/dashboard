@@ -1,4 +1,4 @@
-/* Módulos Señalización (M45) y Evidencias (M46) — usa las variables de tema.css (claro/oscuro) */
+/* Módulos Señalización (M45), Evidencias (M46) y Reporte de evidencias (M47) — usa las variables de tema.css (claro/oscuro) */
 
 .snl-page { max-width: 1440px; margin: 0 auto; color: var(--text); }
 
@@ -33,7 +33,7 @@
 }
 
 /* Indicadores (también filtran la tabla) */
-.snl-kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; margin-bottom: 20px; }
+.snl-kpis { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 16px; margin-bottom: 20px; }
 .snl-kpi {
   display: flex; align-items: center; gap: 14px; text-align: left; width: 100%;
   background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 16px 18px;
@@ -147,13 +147,113 @@
 .snl-vacio { text-align: center; color: var(--text-3); padding: 40px 10px; }
 .snl-vacio .ti, .snl-vacio .fa { font-size: 40px; display: block; margin-bottom: 10px; color: var(--border-strong); }
 
+/* Avance de instalación */
+.snl-kpis.snl-kpis-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.snl-kpi-fijo, .snl-kpi-fijo:hover { cursor: default; border-color: var(--border); box-shadow: var(--sombra-1); }
+.snl-kpi-icono.inst { background: var(--ok-soft); color: var(--ok); }
+.snl-kpi small { display: block; font-size: .75rem; color: var(--text-2); }
+.snl-barra { height: 6px; border-radius: 999px; background: var(--surface-3); overflow: hidden; margin-top: 4px; }
+.snl-barra i { display: block; height: 100%; background: var(--ok); }
+.snl-avance { min-width: 130px; font-size: .75rem; }
+.snl-avance span, .snl-sin-senales { color: var(--text-2); font-size: .75rem; }
+.snl-ayuda { font-size: .8125rem; color: var(--text-2); margin: 0 0 12px; }
+.snl-lista-error { margin: 6px 0 0; padding-left: 18px; max-height: 220px; overflow: auto; }
+
+.snl-progreso { display: flex; align-items: center; gap: 16px; margin-bottom: 14px; }
+.snl-progreso > strong { font-size: 1.625rem; line-height: 1; font-variant-numeric: tabular-nums; }
+.snl-progreso > div { flex: 1; font-size: .8125rem; color: var(--text-2); }
+.snl-req { width: 100%; font-size: .8125rem; }
+.snl-req th, .snl-req td { padding: 8px 12px; text-align: left; border-bottom: 1px solid var(--border); }
+.snl-req tbody tr:last-child td { border-bottom: 0; }
+
+/* Gráficas de avance */
+.snl-graficas {
+  --g-cerrada: #15803d; --g-abierta: #0284c7; --g-pendiente: #d97706; --g-ninguna: #a1a1aa; --g-real: var(--primary);
+  display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 16px; align-items: start; margin-bottom: 20px;
+}
+[data-theme="dark"] .snl-graficas { --g-cerrada: #16a34a; --g-abierta: #3987e5; --g-pendiente: #d97706; --g-ninguna: #6b7280; --g-real: #f08a83; }
+.snl-graficas .snl-card { margin: 0; height: 100%; }
+.snl-graf-tit { font-size: .9375rem; font-weight: 700; margin: 0 0 10px; }
+.snl-graf-sub { font-size: .8125rem; color: var(--text-2); margin: 0 0 10px; }
+.snl-graf-sub strong { color: var(--text); }
+.snl-graf-sub .mal { color: var(--danger); }
+.snl-graf-sub .bien { color: var(--ok); }
+.g-cerrada { background: var(--g-cerrada); } .g-abierta { background: var(--g-abierta); }
+.g-pendiente { background: var(--g-pendiente); } .g-ninguna { background: var(--g-ninguna); }
+.snl-est + .snl-est { margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--border); }
+.snl-est-cab { display: flex; justify-content: space-between; font-size: .8125rem; margin-bottom: 6px; }
+.snl-est-cab span { color: var(--text-2); }
+.snl-est-barra { display: flex; gap: 2px; height: 14px; }
+.snl-est-barra i { flex: 0 1 0; min-width: 4px; border-radius: 4px; }
+.snl-est ul { list-style: none; margin: 10px 0 0; padding: 0; font-size: .8125rem; }
+.snl-est li { display: flex; align-items: center; gap: 8px; padding: 3px 0; }
+.snl-est li > i { width: 10px; height: 10px; border-radius: 3px; flex: none; }
+.snl-est li span { flex: 1; min-width: 0; }
+.snl-est li small { color: var(--text-2); margin-left: 6px; }
+.snl-est li strong, .snl-est li em { font-variant-numeric: tabular-nums; }
+.snl-est li em { font-style: normal; color: var(--text-2); width: 52px; text-align: right; }
+
+.snl-graf-leyenda { display: flex; gap: 18px; font-size: .75rem; color: var(--text-2); margin-bottom: 4px; }
+.linea-total, .linea-real { display: inline-block; width: 18px; margin-right: 6px; vertical-align: middle; border-top: 2px solid var(--g-real); }
+.linea-total { border-top: 2px dashed var(--text-2); }
+#graf-inst { position: relative; }
+#graf-inst svg { display: block; }
+.g-rejilla { stroke: var(--border); stroke-width: 1; }
+.g-guia { stroke: var(--border-strong); stroke-width: 1; }
+.g-eje { font-size: 11px; fill: var(--text-2); }
+.g-hoy { font-weight: 700; fill: var(--text); }
+.g-valor { font-size: 12px; font-weight: 700; fill: var(--text); }
+.g-total, .g-real { fill: none; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.g-total { stroke: var(--text-2); stroke-dasharray: 6 4; }
+.g-real { stroke: var(--g-real); }
+.g-dia { fill: var(--g-real); }
+.g-barra-clave { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; background: var(--g-real); }
+.g-panel { font-size: 11px; font-weight: 600; fill: var(--text-2); }
+.g-punto { fill: var(--g-real); stroke: var(--surface); stroke-width: 2; }
+.g-zona { fill: transparent; }
+.snl-graf-tip {
+  display: none; position: absolute; pointer-events: none; white-space: nowrap; font-size: .75rem; color: var(--text);
+  background: var(--surface); border: 1px solid var(--border-strong); border-radius: 8px; padding: 8px 10px; box-shadow: var(--sombra-2);
+}
+.snl-graf-tip strong, .snl-graf-tip span { display: block; }
+.snl-graf-tabla { font-size: .8125rem; margin-top: 8px; }
+.snl-graf-tabla summary { cursor: pointer; color: var(--primary-text); font-weight: 600; }
+.snl-graf-tabla small { color: var(--text-2); }
+.snl-graf-tabla td { font-variant-numeric: tabular-nums; }
+
+/* Tarjeta por señal */
+.snl-senal { padding: 0; overflow: hidden; margin-bottom: 14px; }
+.snl-senal-cab {
+  display: flex; align-items: center; gap: 14px; width: 100%; padding: 14px 20px; text-align: left;
+  background: transparent; border: 0; color: var(--text);
+}
+button.snl-senal-cab { cursor: pointer; }
+button.snl-senal-cab:hover { background: var(--surface-2); }
+.snl-senal-cab > .ti { font-size: 18px; color: var(--text-3); transition: transform .15s; }
+.snl-senal-cab[aria-expanded="true"] > .ti { transform: rotate(180deg); }
+.snl-senal-num {
+  width: 32px; height: 32px; border-radius: 50%; flex: none; display: grid; place-items: center;
+  background: var(--primary-soft); color: var(--primary-text); font-weight: 700; font-size: .875rem;
+}
+.snl-senal-tit { flex: 1; min-width: 0; }
+.snl-senal-tit strong { display: block; font-size: .9375rem; }
+.snl-senal-tit small, .snl-senal-instalada { color: var(--text-2); font-size: .8125rem; }
+.snl-senal-cuerpo { padding: 16px 20px 20px; border-top: 1px solid var(--border); }
+.snl-senal-fecha { max-width: 380px; margin-bottom: 16px; }
+.snl-senal-fecha > div { display: flex; gap: 8px; }
+.snl-senal-fecha .snl-btn { flex: none; }
+.snl-senal-cuerpo .snl-galeria { margin-bottom: 10px; }
+button.snl-foto { padding: 0; text-align: left; color: var(--text); width: 100%; }
+
 #modal-foto img { max-width: 100%; max-height: 65vh; display: block; margin: 0 auto; border-radius: 10px; }
 
 @media (max-width: 1100px) {
+  .snl-graficas { grid-template-columns: minmax(0, 1fr); }
   .snl-grid, .snl-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 640px) {
-  .snl-grid, .snl-kpis, .snl-selector { grid-template-columns: minmax(0, 1fr); }
+  .snl-grid, .snl-kpis, .snl-kpis.snl-kpis-3, .snl-selector { grid-template-columns: minmax(0, 1fr); }
+  .snl-senal-cab { flex-wrap: wrap; }
   .snl-grid .snl-ancho-2 { grid-column: span 1; }
   .snl-form-pie-botones { width: 100%; }
   .snl-form-pie-botones .snl-btn { flex: 1; }

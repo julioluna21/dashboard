@@ -16,7 +16,7 @@ function e($v)
     return htmlspecialchars((string)$v, ENT_QUOTES, 'UTF-8');
 }
 
-// --- Sesión y permisos (M45 = Señalización, M46 = Evidencias de señalización) ---
+// --- Sesión y permisos (M45 = Señalización, M46 = Evidencias, M47 = Reporte de evidencias) ---
 if (!isset($_SESSION['IdUsuarios'])) {
     http_response_code(401);
     responder(false, 'Sesión expirada, vuelve a iniciar sesión.');
@@ -24,16 +24,21 @@ if (!isset($_SESSION['IdUsuarios'])) {
 $modulosAcceso = explode(',', $_SESSION['perfil'] ?? '');
 $permSenal     = in_array('M45', $modulosAcceso);
 $permEvid      = in_array('M46', $modulosAcceso);
+$permReporte   = in_array('M47', $modulosAcceso);
 
 $op = $_GET['op'] ?? '';
-$opsEvidencia = array('listarEvidencias', 'verEvidencia', 'subirEvidencia', 'editarEvidencia', 'eliminarEvidencia', 'buscar');
-$permitido = in_array($op, $opsEvidencia) ? $permEvid : $permSenal;
-// La lista/consulta de un registro también la usa el módulo de evidencias.
-if (in_array($op, array('mostrar', 'listar')) && $permEvid) $permitido = true;
+$opsEvidencia = array('buscar', 'detallePunto', 'subirFoto', 'editarFecha', 'editarFoto', 'eliminarFoto');
+$opsReporte   = array('reporte', 'reporteDetalle');
+if ($op === 'verFoto')                    $permitido = $permEvid || $permReporte;
+elseif (in_array($op, $opsReporte))       $permitido = $permReporte;
+elseif (in_array($op, $opsEvidencia))     $permitido = $permEvid;
+else                                      $permitido = $permSenal;
 if (!$permitido) {
     http_response_code(403);
     responder(false, 'No tienes permiso para esta acción.');
 }
+
+session_write_close(); // libera la sesión para que las fotos carguen en paralelo
 
 $modelo = new Senalizacion();
 $id = isset($_POST['id']) ? (int)$_POST['id'] : 0;
@@ -42,15 +47,44 @@ $id = isset($_POST['id']) ? (int)$_POST['id'] : 0;
 // Debe quedar por debajo del max_allowed_packet de MySQL (1 MB en el servidor local).
 const MAX_BASE64 = 900 * 1024;
 
-/** Corta la petición si el registro no tiene las evidencias mínimas para quedar FINALIZADO. */
-function exigirEvidenciasMinimas($modelo, $id)
+/** Corta la petición si a alguna señal de $reg le faltan fotos para poder finalizar. */
+function exigirSenalesCompletas($modelo, $reg)
 {
-    $min   = Senalizacion::MIN_EVIDENCIAS;
-    $total = $id > 0 ? $modelo->contarEvidencias($id) : 0;
-    if ($total < $min) {
-        responder(false, "No se puede finalizar: no cumple el requerimiento mínimo de evidencias. Tiene $total y se requieren mínimo $min (máximo "
-            . Senalizacion::MAX_EVIDENCIAS . "). Faltan " . ($min - $total) . ".");
+    if (!$reg) responder(false, 'Registro no encontrado');
+    $senales = $modelo->senales($reg);
+    if ($senales === false) responder(false, 'No se pudieron consultar las evidencias.');
+    if (!$senales) {
+        responder(false, 'No se puede finalizar: este punto crítico no tiene señales asignadas. Edítalo y agrega al menos 1 señal por instalar.');
     }
+    $faltan = array();
+    foreach ($senales as $s) {
+        if (!$s['completa']) {
+            $n = Senalizacion::MIN_FOTOS - count($s['fotos']);
+            $faltan[] = "Señal {$s['consecutivo']} ({$s['codigo']}): " . ($n === 1 ? 'falta 1 foto' : "faltan $n fotos");
+        }
+    }
+    if ($faltan) {
+        $resto = count($faltan) - 6;
+        responder(false, 'No se puede finalizar. Cada señal necesita mínimo ' . Senalizacion::MIN_FOTOS . ' fotos. '
+            . implode('; ', array_slice($faltan, 0, 6)) . ($resto > 0 ? "; y $resto señales más" : '') . '.');
+    }
+}
+
+/** Fecha de instalación válida (AAAA-MM-DD, no futura) o corta la petición. */
+function exigirFecha($v)
+{
+    $f = DateTime::createFromFormat('!Y-m-d', (string)$v);
+    if (!$f || $f->format('Y-m-d') !== $v || $v < '2000-01-01') responder(false, 'Indica la fecha de instalación de la señal.');
+    if ($v > date('Y-m-d')) responder(false, 'La fecha de instalación no puede ser futura.');
+    return $v;
+}
+
+/** Ficha del punto crítico que se muestra en Evidencias y en el Reporte. */
+function fichaPunto($reg)
+{
+    $campos = array('ID_SENALIZACION', 'NUMERO', 'UF', 'RUTA_NACIONAL', 'PR', 'TRAMO', 'HALLAZGO', 'ESQUEMA_TIPICO_PMT',
+        'LONGITUD', 'COORDENADA_NORTE', 'COORDENADA_ESTE', 'BARRERA_PLASTICA', 'ESTADO');
+    return array_intersect_key($reg, array_flip($campos));
 }
 
 switch ($op) {
@@ -67,10 +101,33 @@ switch ($op) {
         if (trim($fila['HALLAZGO']) === '' && trim($fila['UF']) === '') {
             responder(false, 'Debes diligenciar al menos UF y Hallazgo.');
         }
-        // Solo se valida al pasar a FINALIZADO; un registro que ya estaba finalizado se puede seguir editando.
+        $malas = Senalizacion::cantidadesInvalidas($fila);
+        if ($malas) {
+            responder(false, 'La cantidad de ' . implode(', ', $malas) . ' debe ser un número entero desde 0.');
+        }
         $anterior = $id > 0 ? $modelo->mostrar($id) : null;
-        if ($normal['ESTADO'] === 'FINALIZADO' && ($anterior['ESTADO'] ?? '') !== 'FINALIZADO') {
-            exigirEvidenciasMinimas($modelo, $id);
+        if ($id > 0 && !$anterior) responder(false, 'Registro no encontrado');
+        // Los puntos que ya venían sin señales (cargue masivo) se pueden corregir sin asignarlas todavía
+        if (Senalizacion::totalSenales($normal) === 0 && (!$anterior || Senalizacion::totalSenales($anterior) > 0)) {
+            responder(false, 'El punto crítico debe tener al menos 1 señal por instalar (SR-30, SPP0-26, SPP0-42, SPO-04 o SIO-27).');
+        }
+        if ($id === 0 && $normal['ESTADO'] === 'FINALIZADO') {
+            responder(false, 'Un registro nuevo debe quedar Pendiente: primero hay que cargar las fotos de cada señal.');
+        }
+        $cambianCantidades = false;
+        if ($anterior) {
+            $registradas = $modelo->registradasPorTipo($id);
+            foreach (Senalizacion::TIPOS as $tipo => $t) {
+                $n = $registradas[$tipo] ?? 0;
+                if ($normal[$t['campo']] < $n) {
+                    responder(false, "La cantidad de {$t['codigo']} no puede ser menor a $n: ya hay $n con fotos cargadas. Elimina primero esas fotos en Evidencias.");
+                }
+                if ($normal[$t['campo']] !== (int)$anterior[$t['campo']]) $cambianCantidades = true;
+            }
+        }
+        // Un registro que ya estaba finalizado se puede seguir editando, salvo que cambien las señales requeridas.
+        if ($normal['ESTADO'] === 'FINALIZADO' && ($anterior['ESTADO'] !== 'FINALIZADO' || $cambianCantidades)) {
+            exigirSenalesCompletas($modelo, array_merge($anterior, $normal));
         }
         if ($id > 0) {
             $ok = $modelo->editar($id, $fila);
@@ -85,7 +142,7 @@ switch ($op) {
 
     case 'cambiarEstado':
         $estado = strtoupper($_POST['estado'] ?? '');
-        if ($estado === 'FINALIZADO') exigirEvidenciasMinimas($modelo, $id);
+        if ($estado === 'FINALIZADO') exigirSenalesCompletas($modelo, $modelo->mostrar($id));
         $ok = $modelo->cambiarEstado($id, $estado);
         responder($ok, $ok ? "Registro marcado como $estado" : 'No se pudo cambiar el estado');
 
@@ -105,6 +162,10 @@ switch ($op) {
             if (!is_array($fila) || !Senalizacion::numeroValido(Senalizacion::normalizar($fila))) {
                 responder(false, 'Hay filas sin N.º de punto crítico válido. Complétalas en el Excel y vuelve a cargarlo.');
             }
+            $malas = Senalizacion::cantidadesInvalidas($fila);
+            if ($malas) {
+                responder(false, 'N.º ' . $fila['NUMERO'] . ': la cantidad de ' . implode(', ', $malas) . ' debe ser un número entero desde 0. Corrígela en el Excel y vuelve a cargarlo.');
+            }
         }
         list($ins, $dup, $err) = $modelo->insertarMasivo($filas);
         $msg = "Se cargaron $ins registros.";
@@ -114,6 +175,13 @@ switch ($op) {
 
     case 'totales':
         responder(true, '', array('data' => $modelo->totales()));
+
+    case 'avance':
+        // Gráficas: estado de los puntos y señales, y señales instaladas por día
+        $resumen = $modelo->resumenAvance();
+        $dias    = $modelo->instaladasPorDia();
+        if (!$resumen || $dias === false) responder(false, 'No se pudo consultar el avance.');
+        responder(true, '', array('resumen' => $resumen, 'dias' => $dias, 'hoy' => date('Y-m-d')));
 
     case 'listar':
         $estado = strtoupper($_GET['estado'] ?? 'TODOS');
@@ -134,19 +202,25 @@ switch ($op) {
                     : '<button type="button" class="btn btn-light btn-sm" title="Marcar finalizado" onclick="cambiarEstado(' . $rid . ',\'FINALIZADO\')"><i class="fa fa-check"></i></button> ';
             }
             if ($permEvid) {
-                $bot .= '<a class="btn btn-light btn-sm" title="Evidencias" href="EvidenciasSenalizacionVista.php?id=' . $rid . '"><i class="fa fa-camera"></i> ' . (int)$r['TOTAL_EVIDENCIAS'] . '</a> ';
+                $bot .= '<a class="btn btn-light btn-sm" title="Evidencias" href="EvidenciasSenalizacionVista.php?id=' . $rid . '"><i class="fa fa-camera"></i> ' . (int)$r['TOTAL_FOTOS'] . '</a> ';
             }
             if ($permSenal) {
                 $bot .= '<button type="button" class="btn btn-light btn-sm" title="Eliminar" onclick="eliminar(' . $rid . ')"><i class="fa fa-trash"></i></button>';
             }
 
+            $pct = Senalizacion::porcentaje((int)$r['SENALES_INSTALADAS'], (int)$r['TOTAL_SENALES']);
+            $avance = $pct === null
+                ? '<span class="snl-sin-senales">Sin señales</span>'
+                : '<div class="snl-avance"><strong>' . str_replace('.', ',', (string)$pct) . '%</strong> <span>' . (int)$r['SENALES_INSTALADAS'] . ' de ' . (int)$r['TOTAL_SENALES']
+                    . ' señales</span><div class="snl-barra"><i style="width:' . $pct . '%"></i></div></div>';
+
             $data[] = array(
                 e($r['NUMERO']), e($r['UF']), e($r['RUTA_NACIONAL']), e($r['PR']), e($r['TRAMO']),
                 e($r['COORDENADA_NORTE']), e($r['COORDENADA_ESTE']), e($r['LONGITUD']), e($r['HALLAZGO']),
-                e($r['ESQUEMA_TIPICO_PMT']), e($r['SR_30']), e($r['DIAMETRO_SR_30']), e($r['SPP0_26']),
-                e($r['SPP0_42']), e($r['SPO_04']), e($r['TAMANO_SENALES_PREVENTIVAS']), e($r['SIO_27']),
-                e($r['MENSAJE_SIO_27']), e($r['TAMANO_TABLERO_SIO_27']), e($r['BARRERA_PLASTICA']),
-                $badge, '<div class="snl-acciones">' . $bot . '</div>',
+                e($r['ESQUEMA_TIPICO_PMT']), (int)$r['SR_30'], (int)$r['SR_30'] > 0 ? Senalizacion::DIAMETRO_SR_30 : '', (int)$r['SPP0_26'],
+                (int)$r['SPP0_42'], (int)$r['SPO_04'], e($r['TAMANO_SENALES_PREVENTIVAS']), (int)$r['SIO_27'],
+                e($r['MENSAJE_SIO_27']), e($r['TAMANO_TABLERO_SIO_27']), (int)$r['BARRERA_PLASTICA'],
+                $avance, $badge, '<div class="snl-acciones">' . $bot . '</div>',
             );
         }
         echo json_encode(array('sEcho' => 1, 'iTotalRecords' => count($data), 'iTotalDisplayRecords' => count($data), 'aaData' => $data));
@@ -162,38 +236,43 @@ switch ($op) {
             $out[] = array(
                 'id'    => (int)$r['ID_SENALIZACION'],
                 'text'  => 'N.º ' . $r['NUMERO'] . ' · ' . $r['UF'] . ' · PR ' . $r['PR'] . ' · ' . $r['HALLAZGO'] . ' (' . $r['ESTADO'] . ')',
-                'total' => (int)$r['TOTAL_EVIDENCIAS'],
+                'total'      => (int)$r['TOTAL_SENALES'],
+                'instaladas' => (int)$r['SENALES_INSTALADAS'],
             );
         }
         responder(true, '', array('data' => $out));
 
-    case 'listarEvidencias':
-        $idS = (int)($_GET['id'] ?? $id);
-        $rs = $modelo->listarEvidencias($idS);
-        $out = array();
-        while ($rs && $r = $rs->fetch_assoc()) $out[] = $r;
-        responder(true, '', array('data' => $out, 'min' => Senalizacion::MIN_EVIDENCIAS, 'max' => Senalizacion::MAX_EVIDENCIAS));
+    case 'detallePunto':
+        $reg = $modelo->mostrar((int)($_GET['id'] ?? 0));
+        if (!$reg) responder(false, 'Registro no encontrado');
+        $senales = $modelo->senales($reg);
+        if ($senales === false) responder(false, 'No se pudieron consultar las evidencias.');
+        responder(true, '', array(
+            'punto' => fichaPunto($reg), 'senales' => $senales,
+            'min' => Senalizacion::MIN_FOTOS, 'max' => Senalizacion::MAX_FOTOS, 'hoy' => date('Y-m-d'),
+        ));
 
-    case 'verEvidencia':
+    case 'verFoto':
         // Devuelve la imagen como archivo para usarla directamente en <img src="...">
-        $ev = $modelo->obtenerEvidencia((int)($_GET['idEvidencia'] ?? 0));
-        if (!$ev) { http_response_code(404); responder(false, 'Evidencia no encontrada'); }
-        $mime = preg_match('#^image/(jpeg|png|webp|gif)$#', $ev['TIPO_MIME']) ? $ev['TIPO_MIME'] : 'image/jpeg';
+        $foto = $modelo->obtenerFoto((int)($_GET['idFoto'] ?? 0));
+        // Quien solo tiene el reporte no puede ver fotos de puntos sin finalizar
+        if ($foto && !$permEvid && $foto['ESTADO'] !== 'FINALIZADO') $foto = null;
+        if (!$foto) { http_response_code(404); responder(false, 'Foto no encontrada'); }
+        $mime = preg_match('#^image/(jpeg|png|webp)$#', $foto['TIPO_MIME']) ? $foto['TIPO_MIME'] : 'image/jpeg';
         header('Content-Type: ' . $mime);
-        header('Cache-Control: private, max-age=86400');
+        header('Cache-Control: private, max-age=3600');
         if (!empty($_GET['descargar'])) {
-            header('Content-Disposition: attachment; filename="' . preg_replace('/[^\w.\-]/', '_', $ev['NOMBRE_ARCHIVO'] ?: 'evidencia.jpg') . '"');
+            header('Content-Disposition: attachment; filename="' . preg_replace('/[^\w.\-]/', '_', $foto['NOMBRE_ARCHIVO'] ?: 'evidencia.jpg') . '"');
         }
-        echo base64_decode($ev['IMAGEN_BASE64']);
+        echo base64_decode($foto['IMAGEN_BASE64']);
         exit;
 
-    case 'subirEvidencia':
-        $idS  = (int)($_POST['idSenalizacion'] ?? 0);
+    case 'subirFoto':
+        $tipo = (int)($_POST['tipo'] ?? 0);
+        $idEv = (int)($_POST['idEvidencia'] ?? 0);
         $data = $_POST['imagen'] ?? '';
-        if (!$idS || !$modelo->mostrar($idS)) responder(false, 'Selecciona un registro de señalización válido.');
-        if ($modelo->contarEvidencias($idS) >= Senalizacion::MAX_EVIDENCIAS) {
-            responder(false, 'Este registro ya tiene el máximo de ' . Senalizacion::MAX_EVIDENCIAS . ' evidencias.');
-        }
+        if (!isset(Senalizacion::TIPOS[$tipo])) responder(false, 'Tipo de señal no válido.');
+        $fecha = $idEv > 0 ? null : exigirFecha($_POST['fechaInstalacion'] ?? '');
         if (!preg_match('#^data:(image/(?:jpeg|png|webp));base64,([A-Za-z0-9+/=]+)$#', $data, $m)) {
             responder(false, 'El archivo no es una imagen válida (JPG, PNG o WEBP).');
         }
@@ -202,24 +281,44 @@ switch ($op) {
         if ($bin === false || @getimagesizefromstring($bin) === false) responder(false, 'El contenido no corresponde a una imagen.');
         $nombre = mb_substr(basename($_POST['nombre'] ?? 'evidencia.jpg'), 0, 255, 'UTF-8');
         $desc   = mb_substr(trim($_POST['descripcion'] ?? ''), 0, 500, 'UTF-8');
-        $ok = $modelo->insertarEvidencia($idS, $nombre, $m[1], $m[2], $desc, $_SESSION['nombrecolab'] ?? '');
-        responder($ok, $ok ? 'Evidencia cargada' : 'No se pudo guardar la evidencia');
+        list($idEv, $motivo) = $modelo->insertarFoto((int)($_POST['idSenalizacion'] ?? 0), $tipo, $idEv, $fecha, $nombre, $m[1], $m[2], $desc, $_SESSION['nombrecolab'] ?? '');
+        responder($idEv > 0, $motivo ?: 'Foto cargada', array('idEvidencia' => $idEv));
 
-    case 'editarEvidencia':
-        $ok = $modelo->editarDescripcionEvidencia((int)($_POST['idEvidencia'] ?? 0), mb_substr(trim($_POST['descripcion'] ?? ''), 0, 500, 'UTF-8'));
+    case 'editarFecha':
+        $fecha = exigirFecha($_POST['fechaInstalacion'] ?? '');
+        $ok = $modelo->editarFechaInstalacion((int)($_POST['idEvidencia'] ?? 0), $fecha);
+        responder($ok, $ok ? 'Fecha actualizada' : 'No se pudo actualizar la fecha');
+
+    case 'editarFoto':
+        $ok = $modelo->editarDescripcionFoto((int)($_POST['idFoto'] ?? 0), mb_substr(trim($_POST['descripcion'] ?? ''), 0, 500, 'UTF-8'));
         responder($ok, $ok ? 'Descripción actualizada' : 'No se pudo actualizar');
 
-    case 'eliminarEvidencia':
-        $idEv = (int)($_POST['idEvidencia'] ?? 0);
-        $ev   = $modelo->obtenerEvidencia($idEv);
-        if (!$ev) responder(false, 'Evidencia no encontrada');
-        // Un registro finalizado no puede quedar por debajo del mínimo
-        $reg = $modelo->mostrar($ev['ID_SENALIZACION']);
-        if ($reg && $reg['ESTADO'] === 'FINALIZADO' && $modelo->contarEvidencias($ev['ID_SENALIZACION']) <= Senalizacion::MIN_EVIDENCIAS) {
-            responder(false, 'El registro está finalizado y debe conservar mínimo ' . Senalizacion::MIN_EVIDENCIAS . ' evidencias. Para eliminar esta foto, primero vuelve a dejarlo como pendiente.');
+    case 'eliminarFoto':
+        $motivo = $modelo->eliminarFoto((int)($_POST['idFoto'] ?? 0));
+        responder($motivo === '', $motivo ?: 'Foto eliminada');
+
+    /* ------------------------ Reporte (solo finalizados) ------------------------ */
+
+    case 'reporte':
+        $rs = $modelo->listar('FINALIZADO');
+        $out = array();
+        while ($rs && $r = $rs->fetch_assoc()) {
+            $out[] = fichaPunto($r) + array(
+                'SENALES' => (int)$r['TOTAL_SENALES'], 'INSTALADAS' => (int)$r['SENALES_INSTALADAS'],
+                'FOTOS' => (int)$r['TOTAL_FOTOS'], 'ULTIMA_INSTALACION' => $r['ULTIMA_INSTALACION'],
+            );
         }
-        $ok = $modelo->eliminarEvidencia($idEv);
-        responder($ok, $ok ? 'Evidencia eliminada' : 'No se pudo eliminar la evidencia');
+        responder((bool)$rs, $rs ? '' : 'No se pudo consultar el reporte.', array('data' => $out));
+
+    case 'reporteDetalle':
+        $reg = $modelo->mostrar((int)($_GET['id'] ?? 0));
+        if (!$reg || $reg['ESTADO'] !== 'FINALIZADO') responder(false, 'Este punto crítico no está finalizado.');
+        $senales = $modelo->senales($reg);
+        if ($senales === false) responder(false, 'No se pudieron consultar las evidencias.');
+        // Datos internos que no van en el reporte del cliente
+        foreach ($senales as &$s) unset($s['usuario'], $s['fechaCarga'], $s['habilitada']);
+        unset($s);
+        responder(true, '', array('punto' => fichaPunto($reg), 'senales' => $senales));
 
     default:
         http_response_code(400);

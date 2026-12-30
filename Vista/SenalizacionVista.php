@@ -5,7 +5,7 @@ $modulosAcceso=explode(",",$_SESSION['perfil']);
 if(in_array("M45",$modulosAcceso)){
 include('header.php');
 ?>
-<link href="../public/css/senalizacion.css?v=4" rel="stylesheet">
+<link href="../public/css/senalizacion.css?v=7" rel="stylesheet">
 
 <div id="page-content-wrapper">
 <div class="snl-page">
@@ -54,15 +54,16 @@ include('header.php');
 
       <div class="snl-form-seccion">
         <h3><i class="ti ti-traffic-cone"></i> Señales y elementos</h3>
+        <p class="snl-ayuda">Asigna al menos 1 señal por instalar. Las cantidades que dejes vacías se guardan como 0. En Evidencias se pedirán mínimo 4 fotos por cada señal.</p>
         <div class="snl-grid">
-          <div class="snl-campo"><label for="SR_30" title="SR-30 (30 km/h)">SR-30 (30 km/h)</label><input type="number" min="0" class="form-control" name="SR_30" id="SR_30" placeholder="Cantidad"></div>
-          <div class="snl-campo"><label for="DIAMETRO_SR_30" title="Diámetro SR-30 (30 km/h)">Diámetro SR-30</label><input type="text" class="form-control" name="DIAMETRO_SR_30" id="DIAMETRO_SR_30" list="lst-diametro" maxlength="50"></div>
-          <div class="snl-campo"><label for="SPP0_26">SPP0-26</label><input type="number" min="0" class="form-control" name="SPP0_26" id="SPP0_26" placeholder="Cantidad"></div>
-          <div class="snl-campo"><label for="SPP0_42">SPP0-42</label><input type="number" min="0" class="form-control" name="SPP0_42" id="SPP0_42" placeholder="Cantidad"></div>
-          <div class="snl-campo"><label for="SPO_04">SPO-04</label><input type="number" min="0" class="form-control" name="SPO_04" id="SPO_04" placeholder="Cantidad"></div>
+          <div class="snl-campo"><label for="SR_30" title="SR-30 (30 km/h)">SR-30 (30 km/h)</label><input type="number" min="0" max="9999" step="1" class="form-control" name="SR_30" id="SR_30" placeholder="Cantidad"></div>
+          <div class="snl-campo"><label for="DIAMETRO_SR_30" title="Diámetro SR-30 (30 km/h)">Diámetro SR-30</label><input type="text" class="form-control" name="DIAMETRO_SR_30" id="DIAMETRO_SR_30" readonly tabindex="-1" placeholder="No aplica"></div>
+          <div class="snl-campo"><label for="SPP0_26">SPP0-26</label><input type="number" min="0" max="9999" step="1" class="form-control" name="SPP0_26" id="SPP0_26" placeholder="Cantidad"></div>
+          <div class="snl-campo"><label for="SPP0_42">SPP0-42</label><input type="number" min="0" max="9999" step="1" class="form-control" name="SPP0_42" id="SPP0_42" placeholder="Cantidad"></div>
+          <div class="snl-campo"><label for="SPO_04">SPO-04</label><input type="number" min="0" max="9999" step="1" class="form-control" name="SPO_04" id="SPO_04" placeholder="Cantidad"></div>
           <div class="snl-campo"><label for="TAMANO_SENALES_PREVENTIVAS" title="Tamaño señales preventivas de obra">Tamaño señales preventivas</label><input type="text" class="form-control" name="TAMANO_SENALES_PREVENTIVAS" id="TAMANO_SENALES_PREVENTIVAS" list="lst-tamprev" maxlength="50"></div>
-          <div class="snl-campo"><label for="SIO_27">SIO-27</label><input type="number" min="0" class="form-control" name="SIO_27" id="SIO_27" placeholder="Cantidad"></div>
-          <div class="snl-campo"><label for="BARRERA_PLASTICA" title="Barrera plástica (maletines 200x50x100)">Barrera plástica</label><input type="number" min="0" class="form-control" name="BARRERA_PLASTICA" id="BARRERA_PLASTICA" placeholder="Maletines"></div>
+          <div class="snl-campo"><label for="SIO_27">SIO-27</label><input type="number" min="0" max="9999" step="1" class="form-control" name="SIO_27" id="SIO_27" placeholder="Cantidad"></div>
+          <div class="snl-campo"><label for="BARRERA_PLASTICA" title="Barrera plástica (maletines 200x50x100)">Barrera plástica</label><input type="number" min="0" max="9999" step="1" class="form-control" name="BARRERA_PLASTICA" id="BARRERA_PLASTICA" placeholder="Maletines"></div>
           <div class="snl-campo snl-ancho-2"><label for="MENSAJE_SIO_27">Mensaje SIO-27</label><input type="text" class="form-control" name="MENSAJE_SIO_27" id="MENSAJE_SIO_27" list="lst-mensaje" maxlength="255"></div>
           <div class="snl-campo snl-ancho-2"><label for="TAMANO_TABLERO_SIO_27" title="Tamaño tablero de señal SIO-27">Tamaño tablero SIO-27</label><input type="text" class="form-control" name="TAMANO_TABLERO_SIO_27" id="TAMANO_TABLERO_SIO_27" list="lst-tablero" maxlength="100"></div>
         </div>
@@ -95,7 +96,7 @@ include('header.php');
         <span class="snl-kpi-icono pend"><i class="ti ti-clock-hour-4"></i></span>
         <div><span>Pendientes</span><strong id="kpi-pend">0</strong></div>
       </button>
-      <button type="button" class="snl-kpi" data-estado="PEND_EVIDENCIA" title="Pendientes que ya tienen evidencia fotográfica cargada. Se requieren mínimo 4 fotos para finalizarlas">
+      <button type="button" class="snl-kpi" data-estado="PEND_EVIDENCIA" title="Pendientes que ya tienen evidencia fotográfica cargada. Cada señal requiere mínimo 4 fotos para poder finalizar">
         <span class="snl-kpi-icono foto"><i class="ti ti-photo-check"></i></span>
         <div><span>Pend. con foto</span><strong id="kpi-pendfoto">0</strong></div>
       </button>
@@ -103,6 +104,24 @@ include('header.php');
         <span class="snl-kpi-icono fin"><i class="ti ti-circle-check"></i></span>
         <div><span>Finalizados</span><strong id="kpi-fin">0</strong></div>
       </button>
+      <div class="snl-kpi snl-kpi-fijo" title="Señales con sus fotos completas sobre el total de señales requeridas en todos los puntos críticos">
+        <span class="snl-kpi-icono inst"><i class="ti ti-progress-check"></i></span>
+        <div><span>Instalación</span><strong id="kpi-pct">0%</strong><small id="kpi-senales"></small></div>
+      </div>
+    </div>
+
+    <div class="snl-graficas" id="graficas" style="display:none">
+      <div class="snl-card">
+        <h2 class="snl-graf-tit">Estado actual</h2>
+        <div id="graf-estado"></div>
+      </div>
+      <div class="snl-card">
+        <h2 class="snl-graf-tit">Señales instaladas por fecha de instalación</h2>
+        <p class="snl-graf-sub" id="graf-resumen"></p>
+        <div class="snl-graf-leyenda"><span><i class="linea-real"></i>Acumulado</span><span><i class="linea-total"></i>Total requerido</span><span><i class="g-barra-clave"></i>Instaladas ese día</span></div>
+        <div id="graf-inst"></div>
+        <details class="snl-graf-tabla"><summary>Ver detalle por día</summary><div class="snl-tabla-wrap" id="graf-dias"></div></details>
+      </div>
     </div>
 
     <div class="snl-card">
@@ -114,7 +133,7 @@ include('header.php');
               <th>COORD. NORTE</th><th>COORD. ESTE</th><th>LONGITUD</th><th>HALLAZGO</th><th>ESQUEMA PMT</th>
               <th>SR-30</th><th>DIÁM. SR-30</th><th>SPP0-26</th><th>SPP0-42</th><th>SPO-04</th>
               <th>TAMAÑO PREVENTIVAS</th><th>SIO-27</th><th>MENSAJE SIO-27</th><th>TABLERO SIO-27</th><th>BARRERA PLÁST.</th>
-              <th>ESTADO</th><th>ACCIONES</th>
+              <th>INSTALACIÓN</th><th>ESTADO</th><th>ACCIONES</th>
             </tr>
           </thead>
           <tbody></tbody>
@@ -138,6 +157,7 @@ include('header.php');
         <p style="font-size:14px;margin-bottom:12px">
           Sube el Excel con la hoja <strong>CANT SNL</strong> (mismas columnas del formato). Los registros que ya existan
           (mismo N.º, UF y coordenadas) se omiten. Todos entran como <strong>Pendiente</strong>.
+          Las cantidades vacías se guardan como <strong>0</strong>.
           <a href="#" onclick="descargarPlantilla();return false;">Descargar plantilla</a>
         </p>
         <label class="snl-drop" id="drop-excel">
@@ -163,14 +183,14 @@ include('header.php');
 <datalist id="lst-tramo"><option value="El Estanquillo - Timbío"><option value="Timbío - Popayán"><option value="Variante Occidental de Popayán"></datalist>
 <datalist id="lst-hallazgo"><option value="Perdida del talud"><option value="Falla geológica"><option value="Falta de sistema de contención vehicular."><option value="Fisuras en bloque (FB)"><option value="Piel de Cocodrilo"><option value="Sin afectaccion vial"></datalist>
 <datalist id="lst-esquema"><option value="TÍPICO 1"><option value="TÍPICO 2"><option value="TÍPICO 3"><option value="TÍPICO 4"><option value="NA"></datalist>
-<datalist id="lst-diametro"><option value="D 75"></datalist>
 <datalist id="lst-tamprev"><option value="T 75 x75"></datalist>
 <datalist id="lst-mensaje"><option value="PRECAUCIÓN TALUD INESTABLE"><option value="HUNDIMIENTO DE CALZADA"><option value="REDUZCA SU VELOCIDAD"></datalist>
 <datalist id="lst-tablero"><option value="T= 173.3 X 61.4 Cm"><option value="T= 135.6 X 85 Cm"><option value="T = 129.3 X 58 Cm"></datalist>
 
 <?php include('footer.php'); ?>
 <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
-<script type="text/javascript" src="../Ajax/SenalizacionAjax.js?v=4"></script>
+<script type="text/javascript" src="../Ajax/SenalizacionGraficas.js?v=2"></script>
+<script type="text/javascript" src="../Ajax/SenalizacionAjax.js?v=8"></script>
 <?php
 }else{
   echo "<script>window.location.replace('login.php');</script>";
