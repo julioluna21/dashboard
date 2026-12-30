@@ -28,7 +28,7 @@ $permReporte   = in_array('M47', $modulosAcceso);
 
 $op = $_GET['op'] ?? '';
 $opsEvidencia = array('buscar', 'detallePunto', 'subirFoto', 'editarFecha', 'editarFoto', 'eliminarFoto');
-$opsReporte   = array('reporte', 'reporteDetalle');
+$opsReporte   = array('reporte', 'reporteDetalle', 'avanceReporte');
 if ($op === 'verFoto')                    $permitido = $permEvid || $permReporte;
 elseif (in_array($op, $opsReporte))       $permitido = $permReporte;
 elseif (in_array($op, $opsEvidencia))     $permitido = $permEvid;
@@ -177,11 +177,14 @@ switch ($op) {
         responder(true, '', array('data' => $modelo->totales()));
 
     case 'avance':
-        // Gráficas: estado de los puntos y señales, y señales instaladas por día
+    case 'avanceReporte':
+        // Gráficas: estado de los puntos y señales, y señales instaladas por día.
+        // La meta diaria es un control interno: no se envía al reporte del cliente.
         $resumen = $modelo->resumenAvance();
         $dias    = $modelo->instaladasPorDia();
         if (!$resumen || $dias === false) responder(false, 'No se pudo consultar el avance.');
-        responder(true, '', array('resumen' => $resumen, 'dias' => $dias, 'hoy' => date('Y-m-d'), 'metaDiaria' => Senalizacion::META_DIARIA));
+        responder(true, '', array('resumen' => $resumen, 'dias' => $dias, 'hoy' => date('Y-m-d'))
+            + ($op === 'avance' ? array('metaDiaria' => Senalizacion::META_DIARIA) : array()));
 
     case 'listar':
         $estado = strtoupper($_GET['estado'] ?? 'TODOS');
@@ -301,7 +304,8 @@ switch ($op) {
     /* ------------------------ Reporte (solo finalizados) ------------------------ */
 
     case 'reporte':
-        $rs = $modelo->listar('FINALIZADO');
+        $fecha = (string)($_GET['fecha'] ?? '');   // filtro por día de instalación
+        $rs = $modelo->listar('FINALIZADO', $fecha === '' ? '' : exigirFecha($fecha));
         $out = array();
         while ($rs && $r = $rs->fetch_assoc()) {
             $out[] = fichaPunto($r) + array(

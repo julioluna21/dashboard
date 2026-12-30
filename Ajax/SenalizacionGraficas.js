@@ -1,16 +1,37 @@
-// Gráficas del módulo Señalización: estado actual y señales instaladas por día.
+// Gráficas de Señalización y Reporte de evidencias: estado actual y señales instaladas por día.
+// Lo de la meta diaria solo se pinta si el servidor la envía (al reporte del cliente no se envía).
 // Los colores salen de senalizacion.css, así cambian solos con el modo oscuro.
 var datosGraf = null;
 var fechaFiltro = '';   // día elegido (AAAA-MM-DD); vacío = vista general
 
-function cargarGraficas() {
-  $.getJSON(URL_SNL + '?op=avance', function (r) {
+// op: 'avance' (operación, con meta diaria) o 'avanceReporte' (cliente)
+function cargarGraficas(op) {
+  $.getJSON(URL_SNL + '?op=' + op, function (r) {
     if (!r.ok) { $('#graficas').hide(); return; }
     datosGraf = r;
     $('#graficas').show();
     $('#filtro-fecha').attr('max', r.hoy);
     pintarGraficas();
   }).fail(function () { $('#graficas').hide(); });
+}
+
+// Filtro por día de instalación. nota: texto sobre la tabla; alCambiar: recarga la tabla de cada módulo
+function activarFiltroFecha(nota, alCambiar) {
+  var filtrar = function (f) {
+    if (f === fechaFiltro) return;
+    fechaFiltro = f;
+    $('#filtro-fecha').val(f);
+    $('#filtro-quitar').toggle(!!f);
+    $('#filtro-nota').toggle(!!f).html(f ? nota + ' <strong>' + fechaCorta(f) + ' ' + f.slice(0, 4) + '</strong>.' : '');
+    pintarGraficas();
+    alCambiar();
+  };
+  $('#filtro-fecha').on('change', function () {
+    var f = this.value;
+    if (f && (f < '2000-01-01' || (datosGraf && f > datosGraf.hoy))) return;   // fecha a medio escribir o futura
+    filtrar(f);
+  });
+  $('#filtro-quitar').on('click', function () { filtrar(''); });
 }
 
 function pintarGraficas() {
@@ -40,7 +61,7 @@ function pintarAvance() {
     (fechaFiltro ? ' acumuladas al ' + fechaCorta(fechaFiltro) : ' instaladas') + '</span></div>' +
     '<div class="snl-barra"><i style="width:' + (total ? Math.min(100, n * 100 / total) : 0) + '%"></i></div>' +
     '<p class="snl-inst-dia"><span>' + (d.fecha === datosGraf.hoy ? 'Instaladas hoy' : 'Instaladas ese día') + ': <strong>' + d.n + '</strong></span>' +
-    '<span>Meta diaria de ' + datosGraf.metaDiaria + ': ' + meta + '</span></p>');
+    (datosGraf.metaDiaria ? '<span>Meta diaria de ' + datosGraf.metaDiaria + ': ' + meta + '</span>' : '') + '</p>');
 }
 
 /* ------------------------------ Estado actual ------------------------------ */
@@ -91,7 +112,7 @@ function diasMeta() {
   if (!dias.length) return out;
   dias.forEach(function (d) { porDia[d.fecha] = d.n; });
   for (var f = dias[0].fecha; f <= datosGraf.hoy; f = sumarDias(f, 1)) {
-    var n = porDia[f] || 0, exigidas = Math.min(datosGraf.metaDiaria, total - acum);
+    var n = porDia[f] || 0, exigidas = Math.min(datosGraf.metaDiaria || 0, total - acum);
     acum += n;
     out.push({ fecha: f, n: n, acum: acum, falta: Math.max(0, exigidas - n), hoy: f === datosGraf.hoy });
   }
@@ -100,6 +121,7 @@ function diasMeta() {
 function delFiltro(d) { return !fechaFiltro || d.fecha === fechaFiltro; }
 function incumple(d) { return d.falta > 0 && !d.hoy; }   // hoy todavía está en curso
 function textoMeta(d) {
+  if (!datosGraf.metaDiaria) return '';
   if (!d.falta) return d.n ? '<span class="snl-cumple">Cumplida</span>' : '';
   return d.hoy ? 'En curso, faltan ' + d.falta : '<span class="snl-falta">&#9650; No cumplida, faltaron ' + d.falta + '</span>';
 }
@@ -193,9 +215,9 @@ function pintarDias() {
   var total = totalSenales();
   if (!datosGraf.dias.length) { $('#graf-dias').html('<p class="snl-ayuda" style="margin-top:8px">Aún no hay señales con sus fotos completas.</p>'); return; }
   if (!diasMeta().filter(delFiltro).length) { $('#graf-dias').html('<p class="snl-ayuda" style="margin-top:8px">No hay instalaciones hasta ese día.</p>'); return; }
-  $('#graf-dias').html('<table class="snl-req"><thead><tr><th>Fecha de instalación</th><th>Señales instaladas</th><th>Acumulado</th><th>Avance</th><th>Meta diaria (' + datosGraf.metaDiaria + ')</th></tr></thead><tbody>' +
-    diasMeta().filter(function (d) { return d.n || d.falta; }).filter(delFiltro).map(function (d) {
-      return '<tr><td>' + fechaCorta(d.fecha) + ' ' + d.fecha.slice(0, 4) + '</td><td>' + d.n + '</td><td>' + d.acum + '</td><td>' + pct1(d.acum, total) + '</td><td>' + textoMeta(d) + '</td></tr>';
+  $('#graf-dias').html('<table class="snl-req"><thead><tr><th>Fecha de instalación</th><th>Señales instaladas</th><th>Acumulado</th><th>Avance</th>' + (datosGraf.metaDiaria ? '<th>Meta diaria (' + datosGraf.metaDiaria + ')</th>' : '') + '</tr></thead><tbody>' +
+    diasMeta().filter(function (d) { return d.n || d.falta || fechaFiltro; }).filter(delFiltro).map(function (d) {
+      return '<tr><td>' + fechaCorta(d.fecha) + ' ' + d.fecha.slice(0, 4) + '</td><td>' + d.n + '</td><td>' + d.acum + '</td><td>' + pct1(d.acum, total) + '</td>' + (datosGraf.metaDiaria ? '<td>' + textoMeta(d) + '</td>' : '') + '</tr>';
     }).join('') + '</tbody></table>');
 }
 

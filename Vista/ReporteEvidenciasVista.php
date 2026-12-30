@@ -5,7 +5,7 @@ $modulosAcceso=explode(",",$_SESSION['perfil']);
 if(in_array("M47",$modulosAcceso)){
 include('header.php');
 ?>
-<link href="../public/css/senalizacion.css?v=6" rel="stylesheet">
+<link href="../public/css/senalizacion.css?v=10" rel="stylesheet">
 
 <div id="page-content-wrapper">
 <div class="snl-page">
@@ -13,7 +13,7 @@ include('header.php');
   <div class="snl-head">
     <div>
       <h1><i class="ti ti-report-search"></i> Reporte de evidencias</h1>
-      <p>Puntos críticos finalizados, con las fotos de cada señal instalada.</p>
+      <p>Avance de la instalación y puntos críticos finalizados, con las fotos de cada señal.</p>
     </div>
     <div class="snl-head-acciones" id="acciones-detalle" style="display:none">
       <button type="button" class="snl-btn snl-btn-sec" id="btnVolver"><i class="ti ti-arrow-left"></i> Volver al listado</button>
@@ -23,10 +23,13 @@ include('header.php');
   <div id="rep-listado">
     <div class="snl-kpis snl-kpis-3">
       <div class="snl-kpi snl-kpi-fijo"><span class="snl-kpi-icono fin"><i class="ti ti-circle-check"></i></span><div><span>Puntos finalizados</span><strong id="rep-puntos">0</strong></div></div>
-      <div class="snl-kpi snl-kpi-fijo"><span class="snl-kpi-icono total"><i class="ti ti-road-sign"></i></span><div><span>Señales instaladas</span><strong id="rep-senales">0</strong></div></div>
-      <div class="snl-kpi snl-kpi-fijo"><span class="snl-kpi-icono foto"><i class="ti ti-photo"></i></span><div><span>Fotos</span><strong id="rep-fotos">0</strong></div></div>
+      <div class="snl-kpi snl-kpi-fijo"><span class="snl-kpi-icono total"><i class="ti ti-road-sign"></i></span><div><span>Señales instaladas</span><strong id="rep-senales">0</strong><small>En puntos finalizados</small></div></div>
+      <div class="snl-kpi snl-kpi-fijo"><span class="snl-kpi-icono foto"><i class="ti ti-photo"></i></span><div><span>Fotos</span><strong id="rep-fotos">0</strong><small>En puntos finalizados</small></div></div>
     </div>
+    <?php include('graficasSenalizacion.php'); ?>
+
     <div class="snl-card">
+      <p class="snl-graf-sub" id="filtro-nota" style="display:none"></p>
       <div class="snl-tabla-wrap">
         <table id="tblreporte" class="display" style="width:100%">
           <thead><tr>
@@ -69,7 +72,8 @@ include('header.php');
 </div>
 
 <?php include('footer.php'); ?>
-<script type="text/javascript" src="../Ajax/ReporteEvidenciasAjax.js?v=1"></script>
+<script type="text/javascript" src="../Ajax/SenalizacionGraficas.js?v=5"></script>
+<script type="text/javascript" src="../Ajax/ReporteEvidenciasAjax.js?v=2"></script>
 <?php
 }else{
   echo "<script>window.location.replace('login.php');</script>";

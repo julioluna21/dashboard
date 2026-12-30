@@ -49,12 +49,7 @@ function init() {
   });
 
   // Filtro por día de instalación: porcentaje, gráfica, detalle y tabla
-  $('#filtro-fecha').on('change', function () {
-    var f = this.value;
-    if (f && (f < '2000-01-01' || (datosGraf && f > datosGraf.hoy))) return;   // fecha a medio escribir o futura
-    filtrarFecha(f);
-  });
-  $('#filtro-quitar').on('click', function () { filtrarFecha(''); });
+  activarFiltroFecha('Puntos con señales instaladas el', function () { listar(estadoActual); });
 
   $('#formsenalizacion').on('submit', guardar);
 
@@ -72,16 +67,6 @@ function init() {
 }
 
 /* ------------------------------ Listado ------------------------------ */
-
-function filtrarFecha(f) {
-  if (f === fechaFiltro) return;
-  fechaFiltro = f;
-  $('#filtro-fecha').val(f);
-  $('#filtro-quitar').toggle(!!f);
-  $('#filtro-nota').toggle(!!f).html(f ? 'Puntos con señales instaladas el <strong>' + fechaCorta(f) + ' ' + f.slice(0, 4) + '</strong>.' : '');
-  pintarGraficas();
-  listar(estadoActual);
-}
 
 function listar(estado) {
   estadoActual = estado;
@@ -119,7 +104,7 @@ function listar(estado) {
 }
 
 function cargarTotales() {
-  cargarGraficas();
+  cargarGraficas('avance');
   $.getJSON(URL_SNL + '?op=totales', function (r) {
     if (!r.ok) return;
     $('#kpi-total').text(r.data.TOTAL || 0);

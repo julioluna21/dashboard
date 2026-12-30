@@ -10,14 +10,9 @@ function urlFoto(id, descargar) { return URL_SNL + '?op=verFoto&idFoto=' + id + 
 function fallo(x) { avisar((x.responseJSON && x.responseJSON.msg) || 'Error de comunicación con el servidor.'); }
 
 function init() {
-  $.getJSON(URL_SNL + '?op=reporte', function (r) {
-    if (!r.ok) { avisar(r.msg); return; }
-    var suma = function (k) { return r.data.reduce(function (t, x) { return t + x[k]; }, 0); };
-    $('#rep-puntos').text(r.data.length);
-    $('#rep-senales').text(suma('INSTALADAS'));
-    $('#rep-fotos').text(suma('FOTOS'));
-    pintarListado(r.data);
-  }).fail(fallo);
+  cargarGraficas('avanceReporte');
+  activarFiltroFecha('Puntos finalizados con señales instaladas el', cargarListado);
+  cargarListado();
 
   $('#tblreporte').on('click', '.js-ver', function () { abrirPunto($(this).data('id')); });
   $('#btnVolver').on('click', function () { mostrarDetalle(false); });
@@ -29,11 +24,27 @@ function init() {
   $('#btnSiguiente').on('click', function () { abrirFoto(verN, verI + 1); });
 }
 
+function cargarListado() {
+  var fecha = fechaFiltro;
+  $.getJSON(URL_SNL + '?op=reporte&fecha=' + encodeURIComponent(fecha), function (r) {
+    if (fecha !== fechaFiltro) return;   // ya se eligió otro día
+    if (!r.ok) { avisar(r.msg); return; }
+    if (!fecha) {   // las tarjetas son siempre del total
+      var suma = function (k) { return r.data.reduce(function (t, x) { return t + x[k]; }, 0); };
+      $('#rep-puntos').text(r.data.length);
+      $('#rep-senales').text(suma('INSTALADAS'));
+      $('#rep-fotos').text(suma('FOTOS'));
+    }
+    pintarListado(r.data);
+  }).fail(fallo);
+}
+
 function pintarListado(datos) {
   $('#tblreporte').DataTable({
+    destroy: true,
     dom: 'Bfrtip',
     buttons: [{ extend: 'excelHtml5', text: '<i class="fa fa-file-excel-o"></i> Exportar', title: 'Reporte_evidencias', exportOptions: { columns: ':not(:last-child)' } }],
-    language: { emptyTable: 'Aún no hay puntos críticos finalizados' },
+    language: { emptyTable: fechaFiltro ? 'No hay puntos finalizados con señales instaladas ese día' : 'Aún no hay puntos críticos finalizados' },
     data: datos.map(function (d) {
       return [esc(d.NUMERO), esc(d.UF), esc(d.RUTA_NACIONAL), esc(d.PR), esc(d.TRAMO), esc(d.HALLAZGO),
         d.INSTALADAS + ' de ' + d.SENALES, d.FOTOS, esc(d.ULTIMA_INSTALACION) || '—',
