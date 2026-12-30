@@ -351,7 +351,7 @@ label[for="miarchivo"]{
 
                               <div class="row">
                               <div class="form-group col-lg-6 col-md-6 col-sm-6 col-xs-12">
-                              <label>Numero Personas Heridas</label>
+                              <label>Número Personas Heridas</label>
                               <input type="text" class="form-control" name="Pheridas" id="Pheridas" onkeypress="Numero(event)" required>	
                               </div>
 								
@@ -517,8 +517,8 @@ label[for="miarchivo"]{
                         <tr>
 							<th>CENTRO OPERATIVO</th>
 							<th>FECHA REGISTRO</th>
-							<th>TIPO VEHICULO</th>
-							<th>VEHICULO</th>
+							<th>TIPO VEHÍCULO</th>
+							<th>VEHÍCULO</th>
 							<th>TIPO EVENTO</th>
               <th>PR</th>
               <th>METROS</th>

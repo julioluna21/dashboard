@@ -20,7 +20,7 @@ include('header.php');
   <div class="modal-dialog" role="document">
     <div class="modal-content">
       <div class="modal-header">
-        <h5 class="modal-title">ACTUALIZAR MOVIMINETOS CONTABLES</h5>
+        <h5 class="modal-title">ACTUALIZAR MOVIMIENTOS CONTABLES</h5>
         <button type="button" class="close" data-dismiss="modal">&times;</button>
       </div>
       <div class="modal-body">
@@ -107,7 +107,7 @@ include('header.php');
                 <!--Al hacer click, muestra el formulario-->
                 <i class="fa fa-plus-square">
                   <!--Muestra el texto marcado con un estilo en cursiva o italica.-->
-                </i> actulizar movimientos
+                </i> Actualizar movimientos
               </button>
             </SPAN>
             
@@ -117,11 +117,11 @@ include('header.php');
                 <!--Al hacer click, muestra el formulario-->
                 <i class="fa fa-lock">
                   <!--Muestra el texto marcado con un estilo en cursiva o italica.-->
-                </i> cerrar mes
+                </i> Cerrar mes
               </button>
             </SPAN>
 		 <div class="x_title  ">
-            <h1>Moviminetos Contables <small> Registro</small></h1>
+            <h1>Movimientos Contables <small> Registro</small></h1>
             <h2><small id="smallFecha"> </small></h2>
             <div class="clearfix"></div>
 			
@@ -153,7 +153,7 @@ include('header.php');
      <table id="tbllistado" class="table table-striped table-bordered table-hover" style="width:100%">
                       <thead>
                         <tr id="thead-ordenes">
-                          <th style="min-width:150px;">año</th>
+                          <th style="min-width:150px;">Año</th>
                           <th style="min-width:150px;">Periodo</th>
                           <th style="min-width:100px;">Empresa</th>
                           <th style="min-width:200px;">Nombre Empresa</th>

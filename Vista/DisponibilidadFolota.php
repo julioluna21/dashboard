@@ -62,7 +62,7 @@ include('header.php');
 				
 				            <div class="row">
                                <div class="form-group col-lg-5 col-md-5 col-sm-5 col-xs-12">
-                                <label>Vehiculo:</label>
+                                <label>Vehículo:</label>
                                 
                                 <select class="form-control" name="vehiculo" id="vehiculo" >
 								</select>	
@@ -91,7 +91,7 @@ include('header.php');
                                                 style="width:100%">
                                                 <thead>
                                                     <th>Anular</th>
-                                                    <th>Vehiculo</th>
+                                                    <th>Vehículo</th>
                                                     <th>Fecha Inicio</th>
                                                 </thead>
                                                 <tbody id="infod">
@@ -129,7 +129,7 @@ include('header.php');
                               </div>
 								
 							<div class="form-group col-lg-6 col-md-6 col-sm-6 col-xs-12">
-                                <label>Vehiculo:</label>
+                                <label>Vehículo:</label>
                                 <input type="hidden" name="vehiculo" id="vehiculo2">
                                 <select class="form-control" name="vehiculom" id="vehiculom" required>
 								</select>	
@@ -216,8 +216,8 @@ include('header.php');
                     <thead>
                         <tr>
 							<th>PROYECTO</th>
-                            <th>VEHICULO</th>
-							<th>TIPO VEHICULO</th>
+                            <th>VEHÍCULO</th>
+							<th>TIPO VEHÍCULO</th>
 							<th>FECHA INICIO</th>
 							<th>FECHA FIN</th>
 							<th style="min-width: 120px;">ACCIÓN</th>

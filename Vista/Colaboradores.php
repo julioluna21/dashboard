@@ -221,6 +221,15 @@ include('header.php');
                      <label>Inventario Software:</label>
                     <SPAN title="Inventario Software" style="float:right">
                     <input type="checkbox" class="" name="permiso[]" id="M44" value="M44"  /></SPAN><br>
+                     <label>Señalización:</label>
+                    <SPAN title="Señalización" style="float:right">
+                    <input type="checkbox" class="" name="permiso[]" id="M45" value="M45"  /></SPAN><br>
+                     <label>Evidencias Señalización:</label>
+                    <SPAN title="Evidencias Señalización" style="float:right">
+                    <input type="checkbox" class="" name="permiso[]" id="M46" value="M46"  /></SPAN><br>
+                     <label>Reporte Evidencias Señalización:</label>
+                    <SPAN title="Reporte Evidencias Señalización" style="float:right">
+                    <input type="checkbox" class="" name="permiso[]" id="M47" value="M47"  /></SPAN><br>
 
                             </div>
 								
